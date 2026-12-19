@@ -219,10 +219,20 @@
           "score": null,
           "maxScore": null,
           "at": 1797702706425
+        },
+        {
+          "gameId": "g4",
+          "emoji": "🎮",
+          "title": "Gamedle",
+          "url": "https://www.gamedle.wtf/?lang=en",
+          "outcome": "lose",
+          "score": null,
+          "maxScore": null,
+          "at": 1797703645873
         }
       ],
-      "updatedAt": 1797702706425
+      "updatedAt": 1797703645873
     }
   ],
-  "updatedAt": 1797702706425
+  "updatedAt": 1797703645873
 }
