@@ -139,6 +139,23 @@
       "maxScore": null
     }
   ],
-  "history": [],
-  "updatedAt": 1797691374356
+  "history": [
+    {
+      "date": "2026-12-19",
+      "results": [
+        {
+          "gameId": "g4",
+          "emoji": "🎮",
+          "title": "Gamedle",
+          "url": "https://www.gamedle.wtf/?lang=en",
+          "outcome": "lose",
+          "score": null,
+          "maxScore": null,
+          "at": 1797692562479
+        }
+      ],
+      "updatedAt": 1797692562479
+    }
+  ],
+  "updatedAt": 1797692562479
 }
