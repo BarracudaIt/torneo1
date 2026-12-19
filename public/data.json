@@ -111,13 +111,6 @@
       "maxScore": null
     },
     {
-      "id": "g15",
-      "emoji": "💥",
-      "title": "Safari Cannon",
-      "url": "steam://run/1787030",
-      "maxScore": null
-    },
-    {
       "id": "g16",
       "emoji": "🔤",
       "title": "frase (inglese)",
@@ -144,25 +137,15 @@
       "title": "Catena",
       "url": "https://cruciverba-lab.it/catena",
       "maxScore": null
-    }
-  ],
-  "history": [
+    },
     {
-      "date": "2026-12-19",
-      "results": [
-        {
-          "gameId": "g4",
-          "emoji": "🎮",
-          "title": "Gamedle",
-          "url": "https://www.gamedle.wtf/?lang=en",
-          "outcome": "lose",
-          "score": null,
-          "maxScore": null,
-          "at": 1797692562479
-        }
-      ],
-      "updatedAt": 1797692562479
+      "id": "g-f3c4c955",
+      "emoji": "😍",
+      "title": "Cruciverba",
+      "url": "https://cruciverba.devarai.com/authors/",
+      "maxScore": null
     }
   ],
-  "updatedAt": 1797700015698
+  "history": [],
+  "updatedAt": 1797700137597
 }
