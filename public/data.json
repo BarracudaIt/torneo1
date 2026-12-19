@@ -249,10 +249,20 @@
           "score": null,
           "maxScore": null,
           "at": 1797704409169
+        },
+        {
+          "gameId": "g8",
+          "emoji": "🧩",
+          "title": "4 Parole",
+          "url": "https://quordlegame.org/it/",
+          "outcome": "lose",
+          "score": null,
+          "maxScore": null,
+          "at": 1797704795646
         }
       ],
-      "updatedAt": 1797704409169
+      "updatedAt": 1797704795646
     }
   ],
-  "updatedAt": 1797704409169
+  "updatedAt": 1797704795646
 }
