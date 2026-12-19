@@ -169,10 +169,20 @@
           "score": null,
           "maxScore": null,
           "at": 1797701062949
+        },
+        {
+          "gameId": "g17",
+          "emoji": "🕵️",
+          "title": "linkedin o interpol",
+          "url": "https://linkedinorinterpol.net/",
+          "outcome": "win",
+          "score": null,
+          "maxScore": null,
+          "at": 1797701207779
         }
       ],
-      "updatedAt": 1797701062949
+      "updatedAt": 1797701207779
     }
   ],
-  "updatedAt": 1797701062949
+  "updatedAt": 1797701207779
 }
