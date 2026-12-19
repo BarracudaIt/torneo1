@@ -159,10 +159,20 @@
           "score": 18900,
           "maxScore": 25000,
           "at": 1797700914725
+        },
+        {
+          "gameId": "g16",
+          "emoji": "🔤",
+          "title": "frase (inglese)",
+          "url": "https://www.ed0.it/quiz/en/puzzleoffortune/",
+          "outcome": "win",
+          "score": null,
+          "maxScore": null,
+          "at": 1797701062949
         }
       ],
-      "updatedAt": 1797700914725
+      "updatedAt": 1797701062949
     }
   ],
-  "updatedAt": 1797700914725
+  "updatedAt": 1797701062949
 }
