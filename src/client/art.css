@@ -1,0 +1,382 @@
+/* ==========================================================================
+   Hero artwork — floating poster, rotating ring, die, chips
+   ========================================================================== */
+
+.hero__art {
+  --hero-die-size: clamp(116px, 13.5vw, 164px);
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  aspect-ratio: 1 / 1.04;
+  margin-left: auto;
+}
+
+.art-blob {
+  position: absolute;
+  inset: 8% 2% 4% 6%;
+  z-index: 0;
+  border: 2px solid var(--ink);
+  border-radius: 42% 58% 48% 52% / 55% 44% 56% 45%;
+  background: var(--lime);
+  opacity: 0.95;
+  animation: blob-morph 12s ease-in-out infinite alternate;
+}
+
+@keyframes blob-morph {
+  0% {
+    border-radius: 42% 58% 48% 52% / 55% 44% 56% 45%;
+    rotate: -6deg;
+    scale: 1;
+  }
+  100% {
+    border-radius: 55% 45% 58% 42% / 44% 56% 44% 56%;
+    rotate: -1deg;
+    scale: 1.04;
+  }
+}
+
+.art-stage {
+  position: absolute;
+  inset: 5% 4% 7% 5%;
+  z-index: 1;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 38px;
+  background:
+    radial-gradient(120% 95% at 50% 42%, rgba(213, 251, 74, 0.26) 0%, transparent 46%),
+    radial-gradient(80% 70% at 92% 96%, rgba(154, 123, 255, 0.55) 0%, transparent 62%),
+    radial-gradient(75% 65% at 4% 2%, rgba(255, 116, 86, 0.45) 0%, transparent 55%),
+    var(--ink);
+  box-shadow: 12px 12px 0 var(--ink);
+  transform: rotate(2.4deg);
+  transition: transform 0.5s var(--ease-out);
+  isolation: isolate;
+}
+
+.hero__art:hover .art-stage {
+  transform: rotate(1.2deg) translateY(-4px);
+}
+
+.art-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-image:
+    linear-gradient(rgba(255, 250, 241, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 250, 241, 0.055) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(circle at 50% 45%, #000 20%, transparent 78%);
+  mask-image: radial-gradient(circle at 50% 45%, #000 20%, transparent 78%);
+  pointer-events: none;
+}
+
+.art-stage__glow {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  z-index: 0;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(213, 251, 74, 0.34) 0%,
+    rgba(102, 200, 255, 0.12) 40%,
+    transparent 70%
+  );
+  filter: blur(8px);
+  transform: translate(-50%, -50%);
+  animation: glow-pulse 6s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes glow-pulse {
+  from { opacity: 0.7; scale: 0.94; }
+  to { opacity: 1; scale: 1.08; }
+}
+
+.art-ring {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  z-index: 1;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.art-ring--outer {
+  width: 76%;
+  border: 1.5px dashed rgba(255, 250, 241, 0.22);
+  animation: ring-spin 36s linear infinite;
+}
+
+.art-ring--inner {
+  width: 56%;
+  border: 1.5px solid rgba(255, 250, 241, 0.12);
+  animation: ring-spin-rev 26s linear infinite;
+}
+
+@keyframes ring-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+@keyframes ring-spin-rev {
+  from { transform: translate(-50%, -50%) rotate(360deg); }
+  to { transform: translate(-50%, -50%) rotate(0deg); }
+}
+
+.art-ring-text {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  z-index: 2;
+  width: 82%;
+  height: auto;
+  overflow: visible;
+  animation: ring-text-spin 28s linear infinite;
+  pointer-events: none;
+}
+
+.art-ring-text text {
+  fill: rgba(255, 250, 241, 0.82);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 2.55px;
+}
+
+@keyframes ring-text-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.hero-die {
+  position: absolute;
+  top: 45%;
+  left: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  animation: hero-die-bob 6s ease-in-out infinite;
+}
+
+.hero-die__shadow {
+  position: absolute;
+  bottom: -24%;
+  left: 9%;
+  width: 82%;
+  height: 22%;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  filter: blur(14px);
+  animation: hero-shadow-pulse 6s ease-in-out infinite;
+}
+
+.hero-die .die-cube {
+  animation: hero-die-turn 11s ease-in-out infinite;
+}
+
+@keyframes hero-die-bob {
+  0%, 100% { transform: translate(-50%, -50%) translateY(-6px) rotate(-2deg); }
+  50% { transform: translate(-50%, -50%) translateY(10px) rotate(2deg); }
+}
+
+@keyframes hero-shadow-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.85; }
+  50% { transform: scale(0.8); opacity: 0.55; }
+}
+
+.art-chip {
+  position: absolute;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 13px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 13px;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.art-chip--tournament {
+  top: 2%;
+  left: -2%;
+  padding: 10px 15px;
+  background: var(--lime);
+  font-size: 14px;
+  rotate: -7deg;
+  animation: chip-float 5.4s ease-in-out infinite;
+}
+
+.art-chip--points {
+  top: 4%;
+  right: 0;
+  background: var(--coral);
+  rotate: 6deg;
+  animation: chip-float 6.2s ease-in-out infinite reverse;
+  animation-delay: -1.6s;
+}
+
+.art-chip--games {
+  right: -3%;
+  bottom: 11%;
+  background: var(--sky);
+  rotate: 5deg;
+  animation: chip-float 5.8s ease-in-out infinite;
+  animation-delay: -2.8s;
+}
+
+@keyframes chip-float {
+  0%, 100% { translate: 0 -5px; }
+  50% { translate: 0 7px; }
+}
+
+.art-leader {
+  position: absolute;
+  bottom: 2%;
+  left: -5%;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  max-width: calc(100% + 10px);
+  padding: 10px 16px 10px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  background: var(--cream);
+  color: var(--ink);
+  box-shadow: 5px 5px 0 var(--ink);
+  rotate: -2.5deg;
+  animation: chip-float 6.6s ease-in-out infinite reverse;
+  animation-delay: -0.8s;
+}
+
+.art-leader__icon {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--lime);
+}
+
+.art-leader__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.art-leader__label {
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.art-leader__name {
+  max-width: 220px;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 16px;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.art-star {
+  position: absolute;
+  z-index: 2;
+  color: var(--coral);
+  animation: spin-simple 16s linear infinite;
+}
+
+.art-star--one {
+  top: 3%;
+  right: 4%;
+  color: var(--yellow);
+  filter: drop-shadow(2px 2px 0 var(--ink));
+}
+
+.art-star--two {
+  bottom: 5%;
+  left: 4%;
+  color: var(--sky);
+  animation-direction: reverse;
+  animation-duration: 12s;
+}
+
+@media (max-width: 980px) {
+  .hero__art {
+    width: min(100%, 480px);
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 540px) {
+  .hero__art {
+    --hero-die-size: clamp(104px, 30vw, 140px);
+    width: calc(100% - 8px);
+  }
+
+  .art-stage {
+    border-radius: 30px;
+    box-shadow: 9px 9px 0 var(--ink);
+  }
+
+  .art-chip--tournament {
+    top: 1%;
+    left: 1%;
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+
+  .art-chip--points {
+    top: 2%;
+    right: 1%;
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+
+  .art-chip--games {
+    right: 1%;
+    bottom: 10%;
+    padding: 8px 11px;
+    font-size: 12px;
+  }
+
+  .art-leader {
+    bottom: 0;
+    left: 0;
+    gap: 8px;
+    padding: 8px 12px 8px 8px;
+    border-radius: 17px;
+  }
+
+  .art-leader__icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+  }
+
+  .art-leader__name {
+    max-width: 175px;
+    font-size: 14px;
+  }
+}
