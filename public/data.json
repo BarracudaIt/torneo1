@@ -146,6 +146,23 @@
       "maxScore": null
     }
   ],
-  "history": [],
-  "updatedAt": 1797700137597
+  "history": [
+    {
+      "date": "2026-12-19",
+      "results": [
+        {
+          "gameId": "g1",
+          "emoji": "🌍",
+          "title": "Geoguesser",
+          "url": "https://www.geoguessr.com/it/daily-challenges",
+          "outcome": "win",
+          "score": 18900,
+          "maxScore": 25000,
+          "at": 1797700914725
+        }
+      ],
+      "updatedAt": 1797700914725
+    }
+  ],
+  "updatedAt": 1797700914725
 }
