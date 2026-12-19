@@ -1,9 +1,9 @@
 {
   "version": 2,
   "brand": "TORNEO GIOCHINI",
-  "heroKicker": "Sfida settimanale in solitaria",
+  "heroKicker": "Da super gay ridardati",
   "heroTitleTop": "Un dado. Una sfida.",
-  "heroTitleAccent": "Ogni giorno.",
+  "heroTitleAccent": "Molto Gay!",
   "heroSubtitle": "Lancia il dado, affronta il gioco estratto e registra la vittoria o la sconfitta. Vinci per fare punti, giorno dopo giorno, e scala la classifica della settimana.",
   "scoreboardTitle": "Sfida settimanale",
   "scoreboardSubtitle": "Il tuo punteggio giorno per giorno. Ogni settimana riparte la sfida, ma lo storico resta per sempre.",
@@ -140,5 +140,5 @@
     }
   ],
   "history": [],
-  "updatedAt": 0
+  "updatedAt": 1797691374356
 }
