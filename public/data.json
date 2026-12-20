@@ -325,10 +325,20 @@
           "score": null,
           "maxScore": null,
           "at": 1797788508142
+        },
+        {
+          "gameId": "g9",
+          "emoji": "🔨",
+          "title": "Gioco ASTA",
+          "url": "https://neal.fun/auction-game/",
+          "outcome": "lose",
+          "score": 1400,
+          "maxScore": 9000,
+          "at": 1797788650530
         }
       ],
-      "updatedAt": 1797788508142
+      "updatedAt": 1797788650530
     }
   ],
-  "updatedAt": 1797788508142
+  "updatedAt": 1797788650530
 }
