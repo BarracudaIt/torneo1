@@ -315,10 +315,20 @@
           "score": null,
           "maxScore": null,
           "at": 1797788448301
+        },
+        {
+          "gameId": "g10",
+          "emoji": "🍀",
+          "title": "Frase fortunata",
+          "url": "https://www.ed0.it/quiz/it/lafrasefortunata/",
+          "outcome": "win",
+          "score": null,
+          "maxScore": null,
+          "at": 1797788508142
         }
       ],
-      "updatedAt": 1797788448301
+      "updatedAt": 1797788508142
     }
   ],
-  "updatedAt": 1797788448301
+  "updatedAt": 1797788508142
 }
