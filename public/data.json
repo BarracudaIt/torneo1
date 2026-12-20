@@ -378,7 +378,23 @@
         }
       ],
       "updatedAt": 1797789762312
+    },
+    {
+      "date": "2026-12-21",
+      "results": [
+        {
+          "gameId": "g10",
+          "emoji": "🍀",
+          "title": "Frase fortunata",
+          "url": "https://www.ed0.it/quiz/it/lafrasefortunata/",
+          "outcome": "win",
+          "score": null,
+          "maxScore": null,
+          "at": 1797808039028
+        }
+      ],
+      "updatedAt": 1797808039028
     }
   ],
-  "updatedAt": 1797789762312
+  "updatedAt": 1797808039028
 }
