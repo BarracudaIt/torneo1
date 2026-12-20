@@ -365,10 +365,20 @@
           "score": null,
           "maxScore": null,
           "at": 1797789664341
+        },
+        {
+          "gameId": "g14",
+          "emoji": "🗡️",
+          "title": "ghigliottina",
+          "url": "https://www.ed0.it/quiz/parolachiave/",
+          "outcome": "win",
+          "score": null,
+          "maxScore": null,
+          "at": 1797789762312
         }
       ],
-      "updatedAt": 1797789664341
+      "updatedAt": 1797789762312
     }
   ],
-  "updatedAt": 1797789664341
+  "updatedAt": 1797789762312
 }
