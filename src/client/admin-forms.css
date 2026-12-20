@@ -656,6 +656,22 @@
     display: none;
   }
 
+  .admin-head {
+    padding: 16px 14px 14px;
+  }
+
+  .admin-head__right {
+    gap: 6px;
+  }
+
+  .admin-tab__count {
+    display: none;
+  }
+
+  .admin-github-bar {
+    flex-wrap: wrap;
+  }
+
   .admin-tab {
     font-size: 12.5px;
   }

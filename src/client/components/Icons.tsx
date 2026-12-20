@@ -284,3 +284,64 @@ export function StarBurst({ size = 20, ...props }: IconProps) {
     </svg>
   )
 }
+
+export function SunIcon({ size = 20, ...props }: IconProps) {
+  return (
+    <Base size={size} {...props}>
+      <circle cx="12" cy="12" r="4" />
+      <path d="M12 2.5v2.2" />
+      <path d="M12 19.3v2.2" />
+      <path d="M4.2 4.2l1.6 1.6" />
+      <path d="M18.2 18.2l1.6 1.6" />
+      <path d="M2.5 12h2.2" />
+      <path d="M19.3 12h2.2" />
+      <path d="M4.2 19.8l1.6-1.6" />
+      <path d="M18.2 5.8l1.6-1.6" />
+    </Base>
+  )
+}
+
+export function MoonIcon({ size = 20, ...props }: IconProps) {
+  return (
+    <Base size={size} {...props}>
+      <path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7Z" />
+    </Base>
+  )
+}
+
+export function PlayIcon({ size = 20, ...props }: IconProps) {
+  return (
+    <Base size={size} {...props}>
+      <path d="M7.5 4.8v14.4L19.5 12 7.5 4.8Z" fill="currentColor" />
+    </Base>
+  )
+}
+
+export function PauseIcon({ size = 20, ...props }: IconProps) {
+  return (
+    <Base size={size} {...props}>
+      <rect x="6.5" y="4.8" width="3.8" height="14.4" rx="1" fill="currentColor" />
+      <rect x="13.7" y="4.8" width="3.8" height="14.4" rx="1" fill="currentColor" />
+    </Base>
+  )
+}
+
+export function VolumeIcon({ size = 20, ...props }: IconProps) {
+  return (
+    <Base size={size} {...props}>
+      <path d="M4 9.5v5h3.4l4.6 3.8V5.7L7.4 9.5H4Z" />
+      <path d="M15.5 9a4.3 4.3 0 0 1 0 6" />
+      <path d="M18.2 6.5a8 8 0 0 1 0 11" />
+    </Base>
+  )
+}
+
+export function VolumeMuteIcon({ size = 20, ...props }: IconProps) {
+  return (
+    <Base size={size} {...props}>
+      <path d="M4 9.5v5h3.4l4.6 3.8V5.7L7.4 9.5H4Z" />
+      <path d="m16 9.5 5 5" />
+      <path d="m21 9.5-5 5" />
+    </Base>
+  )
+}

@@ -28,7 +28,7 @@
   z-index: 1;
   display: flex;
   flex-direction: column;
-  width: min(680px, 100vw);
+  width: min(680px, 100%);
   overflow: hidden;
   border-left: 2px solid var(--ink);
   background: var(--cream);
@@ -277,10 +277,36 @@
   color: var(--ink-2);
 }
 
+.connect__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
 .connect__submit {
   align-self: flex-start;
   min-height: 46px;
   padding-right: 24px;
+}
+
+.connect.login .field {
+  max-width: 380px;
+}
+
+.connect.login .connect__submit {
+  align-self: flex-start;
+}
+
+.admin-github-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-shrink: 0;
+}
+
+.admin-logout {
+  color: var(--ink);
 }
 
 .connect__privacy {

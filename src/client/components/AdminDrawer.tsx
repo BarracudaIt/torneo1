@@ -24,11 +24,15 @@ import type {
   TournamentState,
 } from '../../shared/types'
 import {
+  checkAdminCredentials,
   clearGithubSession,
   guessGithubConfig,
+  isAdminLoggedIn,
   loadGithubSession,
+  refreshGithubState,
   saveGithubState,
   saveLocalState,
+  setAdminLoggedIn,
   storeGithubSession,
   verifyGithubConfig,
 } from '../storage'
@@ -58,6 +62,7 @@ type AdminDrawerProps = {
   onClose: () => void
   onSaved: (state: TournamentState, mode: StorageMode) => void
   onGithubSessionChange: (connected: boolean) => void
+  onExternalState: (state: TournamentState) => void
 }
 
 type TabId = 'general' | 'games' | 'history'
@@ -92,6 +97,7 @@ export function AdminDrawer({
   onClose,
   onSaved,
   onGithubSessionChange,
+  onExternalState,
 }: AdminDrawerProps) {
   const [baseline, setBaseline] = useState<TournamentState>(() =>
     structuredClone(state),
@@ -125,6 +131,13 @@ export function AdminDrawer({
   const [justSaved, setJustSaved] = useState(false)
   const [confirm, setConfirm] = useState<ConfirmState | null>(null)
 
+  // Account login: fixed credentials, session saved in this browser.
+  const [loggedIn, setLoggedIn] = useState<boolean>(() => isAdminLoggedIn())
+  const [loginForm, setLoginForm] = useState({ username: '', password: '' })
+  const [showPassword, setShowPassword] = useState(false)
+  const [loginError, setLoginError] = useState('')
+  const [editingToken, setEditingToken] = useState(false)
+
   const drawerRef = useRef<HTMLDivElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const confirmBoxRef = useRef<HTMLDivElement>(null)
@@ -134,6 +147,11 @@ export function AdminDrawer({
   const requestCloseRef = useRef<() => void>(() => undefined)
   const savedTimerRef = useRef<number | null>(null)
   const flashTimerRef = useRef<number | null>(null)
+  const baselineRef = useRef(baseline)
+  baselineRef.current = baseline
+  const draftRef = useRef(draft)
+  draftRef.current = draft
+  const refreshedRef = useRef('')
 
   const editable = mode === 'local' || Boolean(config)
   const dirty = useMemo(
@@ -149,6 +167,33 @@ export function AdminDrawer({
   useEffect(() => {
     onGithubSessionChange(Boolean(loadGithubSession()))
   }, [onGithubSessionChange])
+
+  // When the panel opens on GitHub Pages, align the data with the latest
+  // public/data.json in the repository: the published copy can lag 1–2 minutes
+  // behind after a save. Unsaved edits are never touched.
+  useEffect(() => {
+    if (mode !== 'github' || !config || !loggedIn) return
+    const key = `${config.repo}|${config.branch}|${config.token}`
+    if (refreshedRef.current === key) return
+    refreshedRef.current = key
+    let cancelled = false
+    void refreshGithubState(config)
+      .then((fresh) => {
+        if (cancelled) return
+        const before = baselineRef.current
+        if (JSON.stringify(fresh) === JSON.stringify(before)) return
+        if (JSON.stringify(draftRef.current) !== JSON.stringify(before)) return
+        setBaseline(fresh)
+        setDraft(structuredClone(fresh))
+        onExternalState(fresh)
+      })
+      .catch(() => {
+        // The save button will show the error if the token is no longer valid.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [config, loggedIn, mode, onExternalState])
 
   // Lock page scrolling, focus the drawer, restore focus on unmount.
   useEffect(() => {
@@ -312,6 +357,60 @@ export function AdminDrawer({
     }
   }
 
+  function handleLogin(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    if (!checkAdminCredentials(loginForm.username, loginForm.password)) {
+      setLoginError('Nome utente o password non corretti.')
+      return
+    }
+    setAdminLoggedIn(true)
+    setLoggedIn(true)
+    setLoginError('')
+    setLoginForm({ username: '', password: '' })
+    setShowPassword(false)
+  }
+
+  function handleLogout() {
+    if (saving) return
+    setAdminLoggedIn(false)
+    setLoggedIn(false)
+    setEditingToken(false)
+    setLoginForm({ username: '', password: '' })
+    setShowPassword(false)
+    setLoginError('')
+    setConnectError('')
+    setConfirm(null)
+    // Discard unsaved edits so the next login starts from saved data.
+    setDraft(structuredClone(baseline))
+    setExpandedGame(null)
+    setSaveError('')
+    setSaveNotice('')
+    setJustSaved(false)
+  }
+
+  function startEditToken() {
+    if (saving) return
+    setForm({
+      repo: config?.repo ?? guessed.repo,
+      branch: config?.branch ?? guessed.branch ?? 'main',
+      token: '',
+    })
+    setShowToken(false)
+    setConnectError('')
+    setEditingToken(true)
+  }
+
+  function cancelEditToken() {
+    setEditingToken(false)
+    setConnectError('')
+    setShowToken(false)
+    setForm({
+      repo: config?.repo ?? guessed.repo,
+      branch: config?.branch ?? guessed.branch ?? 'main',
+      token: '',
+    })
+  }
+
   async function handleConnect(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (connecting) return
@@ -321,12 +420,14 @@ export function AdminDrawer({
       const verified = await verifyGithubConfig(form)
       storeGithubSession(verified)
       setConfig(verified)
+      setEditingToken(false)
       setForm({
         repo: verified.repo,
         branch: verified.branch,
-        token: verified.token,
+        token: '',
       })
       setShowToken(false)
+      refreshedRef.current = ''
       onGithubSessionChange(true)
     } catch (error) {
       setConnectError(
@@ -345,6 +446,8 @@ export function AdminDrawer({
     const previousBranch = config?.branch ?? form.branch
     clearGithubSession()
     setConfig(null)
+    setEditingToken(false)
+    refreshedRef.current = ''
     setForm({
       repo: guessed.repo || previousRepo,
       branch: guessed.branch || previousBranch || 'main',
@@ -375,7 +478,9 @@ export function AdminDrawer({
         saved = await saveLocalState(payload)
       } else {
         if (!config) throw new Error('Collega GitHub per pubblicare le modifiche.')
-        saved = await saveGithubState(config, payload)
+        saved = await saveGithubState(config, payload, {
+          expectedUpdatedAt: baseline.updatedAt,
+        })
       }
       setBaseline(saved)
       setDraft(structuredClone(saved))
@@ -399,8 +504,12 @@ export function AdminDrawer({
     }
   }
 
-  const statusPill =
-    mode === 'local' ? (
+  const statusPill = !loggedIn ? (
+    <span className="admin-status">
+      <span className="admin-status__dot" aria-hidden="true" />
+      Accesso richiesto
+    </span>
+  ) : mode === 'local' ? (
       <span className="admin-status admin-status--local">
         <span className="admin-status__dot" aria-hidden="true" />
         Server locale
@@ -476,6 +585,17 @@ export function AdminDrawer({
             </div>
           </div>
           <div className="admin-head__right">
+            {loggedIn && (
+              <button
+                type="button"
+                className="text-btn admin-logout"
+                onClick={handleLogout}
+                disabled={saving}
+                title="Esci dall’account admin"
+              >
+                Esci
+              </button>
+            )}
             {statusPill}
             <button
               ref={closeRef}
@@ -502,7 +622,98 @@ export function AdminDrawer({
           </div>
         )}
 
-        {!editable ? (
+        {!loggedIn ? (
+          <div className="admin-scroll">
+            <form className="connect login" onSubmit={handleLogin}>
+              <div className="connect__intro">
+                <span className="connect__badge">
+                  <ShieldIcon size={16} aria-hidden="true" />
+                  Area riservata
+                </span>
+                <h3>Accedi al pannello</h3>
+                <p>
+                  Inserisci le credenziali dell’account admin. L’accesso resta
+                  attivo in questo browser e il token GitHub viene ricordato: non
+                  dovrai inserirlo di nuovo a ogni visita.
+                </p>
+              </div>
+
+              <label className="field">
+                <span className="field__label">Nome utente</span>
+                <input
+                  className="input"
+                  value={loginForm.username}
+                  onChange={(event) => {
+                    setLoginError('')
+                    setLoginForm((previous) => ({
+                      ...previous,
+                      username: event.target.value,
+                    }))
+                  }}
+                  placeholder="admin"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  autoFocus
+                  required
+                />
+              </label>
+
+              <label className="field">
+                <span className="field__label">Password</span>
+                <span className="field__secret">
+                  <input
+                    className="input"
+                    type={showPassword ? 'text' : 'password'}
+                    value={loginForm.password}
+                    onChange={(event) => {
+                      setLoginError('')
+                      setLoginForm((previous) => ({
+                        ...previous,
+                        password: event.target.value,
+                      }))
+                    }}
+                    placeholder="Password"
+                    autoComplete="current-password"
+                    required
+                  />
+                  <button
+                    type="button"
+                    className="field__eye"
+                    onClick={() => setShowPassword((value) => !value)}
+                    aria-label={
+                      showPassword ? 'Nascondi password' : 'Mostra password'
+                    }
+                  >
+                    {showPassword ? (
+                      <EyeOffIcon size={18} />
+                    ) : (
+                      <EyeIcon size={18} />
+                    )}
+                  </button>
+                </span>
+              </label>
+
+              {loginError && (
+                <div className="alert alert--error" role="alert">
+                  <WarningIcon size={18} aria-hidden="true" />
+                  <span>{loginError}</span>
+                </div>
+              )}
+
+              <button type="submit" className="btn btn-dark connect__submit">
+                <ShieldIcon size={18} aria-hidden="true" />
+                Accedi
+              </button>
+
+              <p className="connect__privacy">
+                <ShieldIcon size={15} aria-hidden="true" />
+                L’account vale solo per questo pannello nel browser: nessuna
+                password viene inviata a GitHub o ad altri server.
+              </p>
+            </form>
+          </div>
+        ) : mode === 'github' && (!config || editingToken) ? (
           <div className="admin-scroll">
             <form className="connect" onSubmit={handleConnect}>
               <div className="connect__intro">
@@ -510,11 +721,16 @@ export function AdminDrawer({
                   <ShieldIcon size={16} aria-hidden="true" />
                   Salvataggio online
                 </span>
-                <h3>Collega il repository GitHub</h3>
+                <h3>
+                  {editingToken
+                    ? 'Aggiorna il token GitHub'
+                    : 'Salva il token GitHub'}
+                </h3>
                 <p>
                   Questo sito è statico e vive su GitHub Pages. Il pannello salva{' '}
                   <code>public/data.json</code> direttamente nel repository con le
-                  API di GitHub: così i dati restano online per tutti i visitatori.
+                  API di GitHub. Ti basta inserire il token una sola volta: resta
+                  salvato solo in questo browser.
                 </p>
               </div>
 
@@ -536,8 +752,8 @@ export function AdminDrawer({
                 <li>
                   <span>3</span>
                   <p>
-                    Inserisci repository, branch e token qui sotto. Il token resta
-                    solo in questa scheda.
+                    Inserisci repository, branch e token qui sotto. Il token viene
+                    salvato in questo browser, non nel repository.
                   </p>
                 </li>
               </ol>
@@ -624,7 +840,7 @@ export function AdminDrawer({
                 </span>
                 <span className="field__hint">
                   Serve solo il permesso «Contents: Read and write» sul
-                  repository. Non viene salvato nel sito.
+                  repository. Viene salvato in questo browser, non nel repository.
                 </span>
               </label>
 
@@ -635,29 +851,43 @@ export function AdminDrawer({
                 </div>
               )}
 
-              <button
-                type="submit"
-                className="btn btn-dark connect__submit"
-                disabled={connecting}
-              >
-                {connecting ? (
-                  <>
-                    <span className="mini-spinner mini-spinner--light" />
-                    Verifico il repository…
-                  </>
-                ) : (
-                  <>
-                    <ShieldIcon size={18} aria-hidden="true" />
-                    Connetti e verifica
-                  </>
+              <div className="connect__actions">
+                <button
+                  type="submit"
+                  className="btn btn-dark connect__submit"
+                  disabled={connecting}
+                >
+                  {connecting ? (
+                    <>
+                      <span className="mini-spinner mini-spinner--light" />
+                      Verifico il repository…
+                    </>
+                  ) : (
+                    <>
+                      <ShieldIcon size={18} aria-hidden="true" />
+                      {editingToken
+                        ? 'Aggiorna token e verifica'
+                        : 'Salva token e verifica'}
+                    </>
+                  )}
+                </button>
+                {editingToken && config && (
+                  <button
+                    type="button"
+                    className="btn btn-line"
+                    onClick={cancelEditToken}
+                    disabled={connecting}
+                  >
+                    Annulla
+                  </button>
                 )}
-              </button>
+              </div>
 
               <p className="connect__privacy">
                 <ShieldIcon size={15} aria-hidden="true" />
-                Il token resta nella memoria di questa scheda e viene inviato solo
-                a <code>api.github.com</code>. Non finisce mai in{' '}
-                <code>data.json</code>.
+                Il token viene salvato solo in questo browser (localStorage) e
+                inviato solo a <code>api.github.com</code>. Non finisce mai in{' '}
+                <code>data.json</code> né nel repository.
               </p>
             </form>
           </div>
@@ -674,14 +904,24 @@ export function AdminDrawer({
                     </span>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  className="text-btn"
-                  onClick={handleDisconnect}
-                  disabled={saving}
-                >
-                  Scollega
-                </button>
+                <div className="admin-github-bar__actions">
+                  <button
+                    type="button"
+                    className="text-btn"
+                    onClick={startEditToken}
+                    disabled={saving}
+                  >
+                    Cambia token
+                  </button>
+                  <button
+                    type="button"
+                    className="text-btn"
+                    onClick={handleDisconnect}
+                    disabled={saving}
+                  >
+                    Scollega
+                  </button>
+                </div>
               </div>
             )}
 

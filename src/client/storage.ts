@@ -9,12 +9,48 @@ import type {
 const API = 'https://api.github.com'
 const DATA_PATH = 'public/data.json'
 const SESSION_KEY = 'trio-arena:github'
+const ADMIN_SESSION_KEY = 'trio-arena:admin-session'
+const ADMIN_USER = 'admin'
+const ADMIN_PASSWORD = 'belgioco'
+const MAX_ATTEMPTS = 5
 
 export type LoadedTournament = {
   state: TournamentState
   mode: StorageMode
   fallback: boolean
 }
+
+/* -------------------------------------------------------------------------- */
+/*                               Admin account                                */
+/* -------------------------------------------------------------------------- */
+
+export function checkAdminCredentials(
+  username: string,
+  password: string,
+): boolean {
+  return username.trim() === ADMIN_USER && password === ADMIN_PASSWORD
+}
+
+export function isAdminLoggedIn(): boolean {
+  try {
+    return window.localStorage.getItem(ADMIN_SESSION_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+export function setAdminLoggedIn(loggedIn: boolean): void {
+  try {
+    if (loggedIn) window.localStorage.setItem(ADMIN_SESSION_KEY, '1')
+    else window.localStorage.removeItem(ADMIN_SESSION_KEY)
+  } catch {
+    // Storage can be unavailable in private modes.
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*                               Local storage                                */
+/* -------------------------------------------------------------------------- */
 
 function cloneDefaults(): TournamentState {
   return structuredClone(DEFAULT_STATE)
@@ -110,10 +146,9 @@ export function guessGithubConfig(): { repo: string; branch: string } {
   return { repo: '', branch: 'main' }
 }
 
-export function loadGithubSession(): GithubConfig | null {
+function parseGithubSession(raw: string | null): GithubConfig | null {
+  if (!raw) return null
   try {
-    const raw = window.sessionStorage.getItem(SESSION_KEY)
-    if (!raw) return null
     const parsed: unknown = JSON.parse(raw)
     if (
       parsed &&
@@ -135,6 +170,32 @@ export function loadGithubSession(): GithubConfig | null {
       }
     }
   } catch {
+    // Corrupted or unavailable storage.
+  }
+  return null
+}
+
+/**
+ * The GitHub connection (including the token) is saved in localStorage so the
+ * user does not have to paste the token again on every visit. It stays in this
+ * browser only and is never written into the repository.
+ */
+export function loadGithubSession(): GithubConfig | null {
+  try {
+    const stored = parseGithubSession(
+      window.localStorage.getItem(SESSION_KEY),
+    )
+    if (stored) return stored
+    // Migrate a connection saved by an older version in sessionStorage.
+    const legacy = parseGithubSession(
+      window.sessionStorage.getItem(SESSION_KEY),
+    )
+    if (legacy) {
+      window.localStorage.setItem(SESSION_KEY, JSON.stringify(legacy))
+      window.sessionStorage.removeItem(SESSION_KEY)
+      return legacy
+    }
+  } catch {
     // Storage can be unavailable in private modes.
   }
   return null
@@ -142,7 +203,7 @@ export function loadGithubSession(): GithubConfig | null {
 
 export function storeGithubSession(config: GithubConfig): void {
   try {
-    window.sessionStorage.setItem(SESSION_KEY, JSON.stringify(config))
+    window.localStorage.setItem(SESSION_KEY, JSON.stringify(config))
   } catch {
     // The connection still works for the current page view.
   }
@@ -150,6 +211,7 @@ export function storeGithubSession(config: GithubConfig): void {
 
 export function clearGithubSession(): void {
   try {
+    window.localStorage.removeItem(SESSION_KEY)
     window.sessionStorage.removeItem(SESSION_KEY)
   } catch {
     // Nothing to clear.
@@ -157,7 +219,11 @@ export function clearGithubSession(): void {
 }
 
 function cleanConfig(config: GithubConfig): GithubConfig {
-  const repo = config.repo.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '')
+  const repo = config.repo
+    .trim()
+    .replace(/^https?:\/\/github\.com\//i, '')
+    .replace(/\.git$/i, '')
+    .replace(/\/+$/, '')
   const branch = config.branch.trim()
   const token = config.token.trim()
   if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
@@ -179,6 +245,9 @@ async function githubFetch(
 ): Promise<Response> {
   try {
     return await fetch(url, {
+      // Never reuse a cached API response: a stale SHA makes every save fail
+      // with 409/422 right after a previous save.
+      cache: 'no-store',
       ...init,
       headers: {
         Accept: 'application/vnd.github+json',
@@ -194,18 +263,72 @@ async function githubFetch(
   }
 }
 
+async function readGithubMessage(response: Response): Promise<string> {
+  try {
+    const data: unknown = await response.clone().json()
+    if (
+      data &&
+      typeof data === 'object' &&
+      'message' in data &&
+      typeof data.message === 'string'
+    ) {
+      return data.message
+    }
+  } catch {
+    // The error body is not JSON.
+  }
+  return ''
+}
+
+function isRateLimited(response: Response, apiMessage: string): boolean {
+  return (
+    (response.status === 403 || response.status === 429) &&
+    (response.headers.get('x-ratelimit-remaining') === '0' ||
+      /rate limit/i.test(apiMessage))
+  )
+}
+
+function isRetryable(response: Response, apiMessage: string): boolean {
+  return (
+    response.status === 409 ||
+    response.status === 422 ||
+    response.status === 429 ||
+    response.status >= 500 ||
+    isRateLimited(response, apiMessage)
+  )
+}
+
+function retryDelay(
+  attempt: number,
+  response?: Response,
+  apiMessage = '',
+): number {
+  if (response && isRateLimited(response, apiMessage)) {
+    return 1500 * (attempt + 1)
+  }
+  return Math.min(2500, 350 * 2 ** attempt) + Math.floor(Math.random() * 180)
+}
+
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms))
+}
+
 async function describeGithubFailure(
   response: Response,
   context: 'verify' | 'save',
 ): Promise<string> {
+  const apiMessage = await readGithubMessage(response)
   const remaining = response.headers.get('x-ratelimit-remaining')
   if (response.status === 401) {
-    return 'Token GitHub non valido o scaduto. Controlla il token e riprova.'
+    return 'Token GitHub non valido o scaduto. Aggiorna il token dal pannello e riprova.'
   }
-  if (response.status === 403 && remaining === '0') {
-    return 'Troppe richieste a GitHub. Riprova tra qualche minuto.'
+  if (isRateLimited(response, apiMessage)) {
+    return 'Troppe richieste a GitHub in poco tempo. Aspetta qualche minuto e riprova.'
   }
   if (response.status === 403) {
+    if (/not accessible|resource not accessible/i.test(apiMessage)) {
+      return 'Il token GitHub non ha il permesso di scrittura su questo repository. Serve «Contents: Read and write».'
+    }
     return 'GitHub ha rifiutato la richiesta. Il token ha il permesso «Contents: Read and write» su questo repository?'
   }
   if (response.status === 404) {
@@ -216,6 +339,7 @@ async function describeGithubFailure(
   if (response.status === 409 || response.status === 422) {
     return 'I dati su GitHub sono cambiati durante il salvataggio. Riprova tra poco.'
   }
+  void remaining
   return context === 'verify'
     ? 'Non riesco a verificare il repository su GitHub. Riprova.'
     : 'GitHub non ha accettato il salvataggio. Riprova tra poco.'
@@ -225,7 +349,9 @@ function contentsUrl(repo: string, branch: string): string {
   return `${API}/repos/${repo}/contents/${DATA_PATH}?ref=${encodeURIComponent(branch)}`
 }
 
-export async function verifyGithubConfig(input: GithubConfig): Promise<GithubConfig> {
+export async function verifyGithubConfig(
+  input: GithubConfig,
+): Promise<GithubConfig> {
   const config = cleanConfig(input)
 
   const repoResponse = await githubFetch(
@@ -282,58 +408,184 @@ function toBase64(text: string): string {
   return btoa(binary)
 }
 
+function fromBase64(encoded: string): string {
+  const binary = atob(encoded.replace(/\s+/g, ''))
+  const bytes = new Uint8Array(binary.length)
+  for (let index = 0; index < binary.length; index += 1) {
+    bytes[index] = binary.charCodeAt(index)
+  }
+  return new TextDecoder().decode(bytes)
+}
+
+type GithubFile = {
+  state: TournamentState
+  sha: string
+}
+
+async function fetchGithubFile(config: GithubConfig): Promise<GithubFile> {
+  const response = await githubFetch(
+    contentsUrl(config.repo, config.branch),
+    config.token,
+  )
+  if (!response.ok) {
+    throw new Error(await describeGithubFailure(response, 'save'))
+  }
+  const info: unknown = await response.json().catch(() => null)
+  if (
+    !info ||
+    typeof info !== 'object' ||
+    !('sha' in info) ||
+    typeof info.sha !== 'string' ||
+    !('content' in info) ||
+    typeof info.content !== 'string'
+  ) {
+    throw new Error(
+      'Il file public/data.json su GitHub non è leggibile. Controlla repository e branch.',
+    )
+  }
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(fromBase64(info.content))
+  } catch {
+    throw new Error(
+      'Il file public/data.json su GitHub non contiene dati validi.',
+    )
+  }
+  const result = validateTournament(parsed)
+  if (!result.ok) {
+    throw new Error(`I dati su GitHub non sono validi: ${result.error}`)
+  }
+  return { state: result.state, sha: info.sha }
+}
+
+function commitMessage(): string {
+  const timeLabel = new Intl.DateTimeFormat('it-IT', {
+    dateStyle: 'short',
+    timeStyle: 'short',
+  }).format(new Date())
+  return `Aggiorna il torneo — ${timeLabel}`
+}
+
+async function putGithubFile(
+  config: GithubConfig,
+  state: TournamentState,
+  sha: string,
+): Promise<Response> {
+  const encoded = toBase64(`${JSON.stringify(state, null, 2)}\n`)
+  return githubFetch(
+    `${API}/repos/${config.repo}/contents/${DATA_PATH}`,
+    config.token,
+    {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        message: commitMessage(),
+        content: encoded,
+        branch: config.branch,
+        sha,
+      }),
+    },
+  )
+}
+
+function canonicalPayload(state: TournamentState): TournamentState {
+  const checked = validateTournament(state)
+  if (!checked.ok) throw new Error(checked.error)
+  return { ...checked.state, updatedAt: state.updatedAt }
+}
+
+/**
+ * Reads the latest data.json from GitHub and returns it together with its SHA.
+ * The contents endpoint is requested with `cache: 'no-store'`, so the SHA is
+ * always the current one.
+ */
+export async function refreshGithubState(
+  input: GithubConfig,
+): Promise<TournamentState> {
+  const file = await fetchGithubFile(cleanConfig(input))
+  return file.state
+}
+
+/**
+ * Full-state save used by the admin panel.
+ *
+ * When `expectedUpdatedAt` is given, the save stops if the file on GitHub was
+ * changed by someone else after the panel loaded its data (for example a
+ * result recorded in another tab), so admin edits never erase new results.
+ */
 export async function saveGithubState(
   input: GithubConfig,
   state: TournamentState,
+  options: { expectedUpdatedAt?: number } = {},
 ): Promise<TournamentState> {
   const config = cleanConfig(input)
-  const payload = `${JSON.stringify(state, null, 2)}\n`
-  const encoded = toBase64(payload)
+  const payload = canonicalPayload(state)
+  let lastMessage = 'Salvataggio su GitHub non riuscito. Riprova tra poco.'
 
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    const currentResponse = await githubFetch(
-      contentsUrl(config.repo, config.branch),
-      config.token,
-    )
-    if (!currentResponse.ok) {
-      throw new Error(await describeGithubFailure(currentResponse, 'save'))
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+    const file = await fetchGithubFile(config)
+    if (
+      options.expectedUpdatedAt !== undefined &&
+      file.state.updatedAt !== options.expectedUpdatedAt
+    ) {
+      throw new Error(
+        'I dati online sono cambiati dopo l’apertura del pannello (per esempio un risultato registrato nel frattempo). Chiudi e riapri il pannello per aggiornare i dati, poi riprova.',
+      )
     }
-    const current: unknown = await currentResponse.json().catch(() => null)
-    const sha =
-      current &&
-      typeof current === 'object' &&
-      'sha' in current &&
-      typeof current.sha === 'string'
-        ? current.sha
-        : undefined
 
-    const timeLabel = new Intl.DateTimeFormat('it-IT', {
-      dateStyle: 'short',
-      timeStyle: 'short',
-    }).format(new Date())
+    const putResponse = await putGithubFile(config, payload, file.sha)
+    if (putResponse.ok) return payload
 
-    const putResponse = await githubFetch(
-      `${API}/repos/${config.repo}/contents/${DATA_PATH}`,
-      config.token,
-      {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: `Aggiorna il torneo — ${timeLabel}`,
-          content: encoded,
-          branch: config.branch,
-          ...(sha ? { sha } : {}),
-        }),
-      },
-    )
-
-    if (putResponse.ok) return state
-
-    if ((putResponse.status === 409 || putResponse.status === 422) && attempt === 0) {
+    const apiMessage = await readGithubMessage(putResponse)
+    lastMessage = await describeGithubFailure(putResponse, 'save')
+    if (isRetryable(putResponse, apiMessage) && attempt < MAX_ATTEMPTS - 1) {
+      await sleep(retryDelay(attempt, putResponse, apiMessage))
       continue
     }
-    throw new Error(await describeGithubFailure(putResponse, 'save'))
+    throw new Error(lastMessage)
   }
 
-  throw new Error('Salvataggio su GitHub non riuscito. Riprova tra poco.')
+  throw new Error(lastMessage)
+}
+
+export type StateMutation<T> = (current: TournamentState) => {
+  state: TournamentState
+  value: T
+}
+
+/**
+ * Read-modify-write against GitHub used to record results and undo them.
+ *
+ * Every attempt downloads the latest data.json from the API (never a cached
+ * copy), applies the change on top of it and commits with the fresh SHA.
+ * Conflicts (409/422) and temporary errors are retried, so a result is never
+ * lost or refused because the page had an older copy of the data.
+ */
+export async function mutateGithubState<T>(
+  input: GithubConfig,
+  mutate: StateMutation<T>,
+): Promise<{ state: TournamentState; value: T }> {
+  const config = cleanConfig(input)
+  let lastMessage = 'Salvataggio su GitHub non riuscito. Riprova tra poco.'
+
+  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt += 1) {
+    const file = await fetchGithubFile(config)
+    const mutation = mutate(file.state)
+    const payload = canonicalPayload(mutation.state)
+
+    const putResponse = await putGithubFile(config, payload, file.sha)
+    if (putResponse.ok) {
+      return { state: payload, value: mutation.value }
+    }
+
+    const apiMessage = await readGithubMessage(putResponse)
+    lastMessage = await describeGithubFailure(putResponse, 'save')
+    if (isRetryable(putResponse, apiMessage) && attempt < MAX_ATTEMPTS - 1) {
+      await sleep(retryDelay(attempt, putResponse, apiMessage))
+      continue
+    }
+    throw new Error(lastMessage)
+  }
+
+  throw new Error(lastMessage)
 }

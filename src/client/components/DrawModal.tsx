@@ -15,16 +15,13 @@ import {
   winningScore,
 } from '../../shared/schema'
 import type { DayRecord, Game, GameResult, Outcome } from '../../shared/types'
-import {
-  closeWaitingTab,
-  openGameInPendingTab,
-  prepareGameTab,
-} from '../gameTab'
+import { openGameTab } from '../gameTab'
 import { DiceCube } from './DiceCube'
 import {
   ArrowRightIcon,
   CheckIcon,
   CloseIcon,
+  DieIcon,
   ExternalIcon,
   RefreshIcon,
   ShieldIcon,
@@ -36,6 +33,7 @@ type DrawModalProps = {
   winThreshold: number
   today: DayRecord | null
   canSave: boolean
+  autoStart: boolean
   onClose: () => void
   onRecord: (
     game: Game,
@@ -47,7 +45,7 @@ type DrawModalProps = {
   onShowScoreboard: () => void
 }
 
-type Phase = 'rolling' | 'result' | 'recorded' | 'summary'
+type Phase = 'ready' | 'rolling' | 'result' | 'recorded' | 'summary'
 
 type RecordedInfo = {
   game: Game
@@ -113,12 +111,16 @@ function Confetti({ seed }: { seed: number }) {
   )
 }
 
-function initialPhase(games: Game[], today: DayRecord | null): Phase {
+function initialPhase(
+  games: Game[],
+  today: DayRecord | null,
+  autoStart: boolean,
+): Phase {
   const played = new Set((today?.results ?? []).map((result) => result.gameId))
   const remaining = games.filter((game) => !played.has(game.id))
-  if (remaining.length > 0) return 'rolling'
+  if (remaining.length > 0) return autoStart ? 'rolling' : 'ready'
   if ((today?.results.length ?? 0) > 0) return 'summary'
-  return 'rolling'
+  return autoStart ? 'rolling' : 'ready'
 }
 
 export function DrawModal({
@@ -126,13 +128,16 @@ export function DrawModal({
   winThreshold,
   today,
   canSave,
+  autoStart,
   onClose,
   onRecord,
   onUndo,
   onOpenAdmin,
   onShowScoreboard,
 }: DrawModalProps) {
-  const [phase, setPhase] = useState<Phase>(() => initialPhase(games, today))
+  const [phase, setPhase] = useState<Phase>(() =>
+    initialPhase(games, today, autoStart),
+  )
   const [ticker, setTicker] = useState<Game | null>(games[0] ?? null)
   const [result, setResult] = useState<Game | null>(null)
   const [dieFace, setDieFace] = useState(1)
@@ -174,13 +179,14 @@ export function DrawModal({
   onRecordRef.current = onRecord
   const onUndoRef = useRef(onUndo)
   onUndoRef.current = onUndo
+  const savingRef = useRef(false)
+  const undoingRef = useRef(false)
 
   const dialogRef = useRef<HTMLElement>(null)
   const closeRef = useRef<HTMLButtonElement>(null)
   const previousFocusRef = useRef<Element | null>(null)
 
   // Lock scrolling, focus the dialog, restore focus on close.
-  // Closing the modal before a result also closes the waiting tab.
   useEffect(() => {
     previousFocusRef.current = document.activeElement
     const previousOverflow = document.body.style.overflow
@@ -193,7 +199,6 @@ export function DrawModal({
     return () => {
       window.clearTimeout(focusTimer)
       document.body.style.overflow = previousOverflow
-      closeWaitingTab()
       const previous = previousFocusRef.current
       if (previous instanceof HTMLElement && document.contains(previous)) {
         previous.focus({ preventScroll: true })
@@ -275,11 +280,15 @@ export function DrawModal({
         setTicker(picked)
         setResult(picked)
         setPhase('result')
-        // Open the game website automatically as soon as it is drawn.
-        if (picked.url) openGameInPendingTab(picked.url)
-        else closeWaitingTab()
       }, duration),
     )
+    // Show the drawn game first; half a second later the game website opens
+    // in a new tab. The delay still stays inside the click's user activation.
+    if (picked.url) {
+      timers.push(
+        window.setTimeout(() => openGameTab(picked.url), duration + 500),
+      )
+    }
 
     return () => {
       for (const timer of timers) window.clearTimeout(timer)
@@ -289,11 +298,9 @@ export function DrawModal({
   function startNextRoll() {
     if (saving || undoing) return
     if (availableRef.current.length === 0) {
-      closeWaitingTab()
       setPhase('summary')
       return
     }
-    prepareGameTab()
     excludeRef.current = resultRef.current?.id ?? excludeRef.current
     setActionError('')
     setRecorded(null)
@@ -302,7 +309,6 @@ export function DrawModal({
   }
 
   function goToSummary() {
-    closeWaitingTab()
     setActionError('')
     setPhase('summary')
   }
@@ -314,7 +320,9 @@ export function DrawModal({
 
   async function handleRecord(outcome: Outcome, score: number | null) {
     const game = resultRef.current
-    if (!game || saving || phaseRef.current !== 'result') return
+    if (!game || savingRef.current || phaseRef.current !== 'result') return
+    // A ref blocks a double click that would start two saves at the same time.
+    savingRef.current = true
     setSaving(true)
     setActionError('')
     try {
@@ -334,6 +342,7 @@ export function DrawModal({
           : 'Non riesco a registrare il risultato. Riprova.',
       )
     } finally {
+      savingRef.current = false
       setSaving(false)
     }
   }
@@ -365,7 +374,8 @@ export function DrawModal({
   }
 
   async function handleUndo() {
-    if (!recorded || undoing || saving) return
+    if (!recorded || undoingRef.current || savingRef.current) return
+    undoingRef.current = true
     setUndoing(true)
     setActionError('')
     try {
@@ -380,6 +390,7 @@ export function DrawModal({
           : 'Non riesco ad annullare il risultato. Riprova.',
       )
     } finally {
+      undoingRef.current = false
       setUndoing(false)
     }
   }
@@ -410,13 +421,15 @@ export function DrawModal({
   const summaryLosses = todayResults.length - summaryWins
 
   const phaseLabel =
-    phase === 'rolling'
-      ? 'Lancio in corso'
-      : phase === 'result'
-        ? 'Il dado ha parlato'
-        : phase === 'recorded'
-          ? 'Risultato registrato'
-          : 'Punteggio di oggi'
+    phase === 'ready'
+      ? 'Pronto a lanciare'
+      : phase === 'rolling'
+        ? 'Lancio in corso'
+        : phase === 'result'
+          ? 'Il dado ha parlato'
+          : phase === 'recorded'
+            ? 'Risultato registrato'
+            : 'Punteggio di oggi'
 
   return (
     <div className="modal-root draw-root">
@@ -585,7 +598,29 @@ export function DrawModal({
               </div>
 
               <div className="draw-feed">
-                {phase === 'rolling' ? (
+                {phase === 'ready' ? (
+                  <div className="draw-ready">
+                    <span className="draw-ticker__hint">Dado pronto</span>
+                    <button
+                      type="button"
+                      className="btn-draw draw-ready__btn"
+                      onClick={startNextRoll}
+                    >
+                      <span className="btn-draw__icon" aria-hidden="true">
+                        <DieIcon size={22} />
+                      </span>
+                      <span>Lancia il dado</span>
+                      <ArrowRightIcon
+                        size={20}
+                        className="btn-draw__arrow"
+                        aria-hidden="true"
+                      />
+                    </button>
+                    <span className="draw-ready__note">
+                      Il gioco si aprirà da solo in una nuova scheda.
+                    </span>
+                  </div>
+                ) : phase === 'rolling' ? (
                   <div className="draw-ticker">
                     <span className="draw-ticker__hint">Mescolo i giochi…</span>
                     <div
@@ -659,8 +694,8 @@ export function DrawModal({
                   <div className="result-lock">
                     <ShieldIcon size={18} aria-hidden="true" />
                     <p>
-                      Per registrare il risultato collega GitHub dal pannello
-                      Admin.
+                      Per registrare il risultato apri il pannello Admin,
+                      accedi e salva il token GitHub.
                     </p>
                     <button
                       type="button"
@@ -938,6 +973,13 @@ export function DrawModal({
               <p className="draw-modal__foot">
                 Il destino sta scegliendo tra {available.length}{' '}
                 {available.length === 1 ? 'gioco' : 'giochi'}…
+              </p>
+            )}
+
+            {phase === 'ready' && (
+              <p className="draw-modal__foot">
+                Premi «Lancia il dado»: appena esce il gioco, il suo sito si
+                apre in una nuova scheda.
               </p>
             )}
           </>

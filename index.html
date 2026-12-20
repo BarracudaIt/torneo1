@@ -16,6 +16,14 @@
       rel="stylesheet"
     />
     <title>Torneo Giochini — Sfida settimanale in solitaria</title>
+    <script>
+      try {
+        if (localStorage.getItem('trio-arena:theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark')
+          document.querySelector('meta[name="theme-color"]').setAttribute('content', '#12110d')
+        }
+      } catch (error) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

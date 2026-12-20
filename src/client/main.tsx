@@ -21,20 +21,22 @@ import {
   CheckIcon,
   CloseIcon,
   DieIcon,
+  MoonIcon,
   SlidersIcon,
   SparkleIcon,
   StarBurst,
+  SunIcon,
   WarningIcon,
 } from './components/Icons'
 import { JingleGate } from './components/JingleGate'
 import { Scoreboard } from './components/Scoreboard'
-import { prepareGameTab } from './gameTab'
 import {
   loadGithubSession,
   loadTournament,
-  saveGithubState,
+  mutateGithubState,
   saveLocalState,
 } from './storage'
+import { applyTheme, loadTheme, type Theme } from './theme'
 import './style.css'
 import './hero.css'
 import './art.css'
@@ -44,6 +46,7 @@ import './draw.css'
 import './award.css'
 import './admin.css'
 import './admin-forms.css'
+import './theme.css'
 
 const JINGLES: string[] = jingles
 
@@ -108,11 +111,16 @@ function Header({
   brand,
   scrolled,
   onAdmin,
+  theme,
+  onToggleTheme,
 }: {
   brand: string
   scrolled: boolean
   onAdmin: () => void
+  theme: Theme
+  onToggleTheme: () => void
 }) {
+  const dark = theme === 'dark'
   return (
     <header className={`site-header${scrolled ? ' is-scrolled' : ''}`}>
       <div className="site-header__inner">
@@ -129,10 +137,32 @@ function Header({
           <a href="#giochi">Giochi</a>
         </nav>
 
-        <button type="button" className="btn-admin" onClick={onAdmin}>
-          <SlidersIcon size={17} aria-hidden="true" />
-          <span>Admin</span>
-        </button>
+        <div className="header-actions">
+          <button
+            type="button"
+            className="btn-admin btn-theme"
+            onClick={onToggleTheme}
+            aria-label={
+              dark
+                ? 'Passa alla modalità chiara'
+                : 'Passa alla modalità scura'
+            }
+            title={dark ? 'Modalità chiara' : 'Modalità scura'}
+          >
+            {dark ? (
+              <SunIcon size={17} aria-hidden="true" />
+            ) : (
+              <MoonIcon size={17} aria-hidden="true" />
+            )}
+            <span className="btn-theme__label">
+              {dark ? 'Chiaro' : 'Scuro'}
+            </span>
+          </button>
+          <button type="button" className="btn-admin" onClick={onAdmin}>
+            <SlidersIcon size={17} aria-hidden="true" />
+            <span>Admin</span>
+          </button>
+        </div>
       </div>
     </header>
   )
@@ -308,9 +338,11 @@ function App() {
   const [loadFallback, setLoadFallback] = useState(false)
   const [loading, setLoading] = useState(true)
   const [drawOpen, setDrawOpen] = useState(false)
+  const [drawAutoStart, setDrawAutoStart] = useState(true)
   const [jingleOpen, setJingleOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
+  const [theme, setTheme] = useState<Theme>(() => loadTheme())
   const [githubConnected, setGithubConnected] = useState(() =>
     Boolean(loadGithubSession()),
   )
@@ -357,6 +389,14 @@ function App() {
   }, [state])
 
   useEffect(() => {
+    applyTheme(theme)
+  }, [theme])
+
+  const toggleTheme = useCallback(() => {
+    setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
+  }, [])
+
+  useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 14)
     handleScroll()
     window.addEventListener('scroll', handleScroll, { passive: true })
@@ -370,17 +410,17 @@ function App() {
     const played = new Set((today?.results ?? []).map((entry) => entry.gameId))
     const remaining = state.games.filter((game) => !played.has(game.id)).length
     const firstToday = !today || today.results.length === 0
-    // Open the waiting tab while the click still counts as a user gesture.
-    if (remaining > 0) prepareGameTab()
     if (JINGLES.length > 0 && remaining > 0 && firstToday) {
       setJingleOpen(true)
     } else {
+      setDrawAutoStart(true)
       setDrawOpen(true)
     }
   }, [state])
 
-  const handleJingleDone = useCallback(() => {
+  const handleJingleDone = useCallback((autoStart: boolean) => {
     setJingleOpen(false)
+    setDrawAutoStart(autoStart)
     setDrawOpen(true)
   }, [])
 
@@ -423,18 +463,33 @@ function App() {
     setGithubConnected(connected)
   }, [])
 
-  const persistState = useCallback(
-    async (candidate: TournamentState): Promise<TournamentState> => {
-      if (mode === 'local') return saveLocalState(candidate)
+  const handleExternalState = useCallback((fresh: TournamentState) => {
+    setState(fresh)
+    setLoadFallback(false)
+  }, [])
+
+  const persistMutation = useCallback(
+    async <T,>(
+      mutate: (base: TournamentState) => {
+        state: TournamentState
+        value: T
+      },
+    ): Promise<{ state: TournamentState; value: T }> => {
+      if (mode === 'local') {
+        if (!state) throw new Error('Torneo non caricato.')
+        const mutation = mutate(state)
+        const saved = await saveLocalState(mutation.state)
+        return { state: saved, value: mutation.value }
+      }
       const config = loadGithubSession()
       if (!config) {
         throw new Error(
-          'Apri il pannello Admin e collegalo a GitHub per registrare i risultati.',
+          'Apri il pannello Admin, accedi e salva il token GitHub per registrare i risultati.',
         )
       }
-      return saveGithubState(config, candidate)
+      return mutateGithubState(config, mutate)
     },
-    [mode],
+    [mode, state],
   )
 
   const handleRecordResult = useCallback(
@@ -444,12 +499,7 @@ function App() {
       score: number | null,
     ): Promise<GameResult> => {
       if (!state) throw new Error('Torneo non caricato.')
-      const todayKey = localDateKey()
-      const now = Date.now()
-      const day = state.history.find((entry) => entry.date === todayKey)
-      if (day?.results.some((entry) => entry.gameId === game.id)) {
-        throw new Error(`Hai già giocato «${game.title}» oggi.`)
-      }
+      const winThreshold = state.winThreshold
       let outcome: Outcome = outcomeInput
       let storedScore: number | null = null
       if (game.maxScore !== null) {
@@ -464,67 +514,92 @@ function App() {
           )
         }
         storedScore = score
-        outcome = isWinningScore(score, game.maxScore, state.winThreshold)
+        outcome = isWinningScore(score, game.maxScore, winThreshold)
           ? 'win'
           : 'lose'
       }
-      const result: GameResult = {
-        gameId: game.id,
-        emoji: game.emoji,
-        title: game.title,
-        url: game.url,
-        outcome,
-        score: storedScore,
-        maxScore: game.maxScore,
-        at: now,
+      const now = Date.now()
+      // The change is applied on the latest data from GitHub, so a result
+      // recorded elsewhere is never overwritten by an older page copy.
+      const applyResult = (
+        base: TournamentState,
+      ): { state: TournamentState; value: GameResult } => {
+        const todayKey = localDateKey()
+        const day = base.history.find((entry) => entry.date === todayKey)
+        if (day?.results.some((entry) => entry.gameId === game.id)) {
+          throw new Error(`Hai già giocato «${game.title}» oggi.`)
+        }
+        const result: GameResult = {
+          gameId: game.id,
+          emoji: game.emoji,
+          title: game.title,
+          url: game.url,
+          outcome,
+          score: storedScore,
+          maxScore: game.maxScore,
+          at: now,
+        }
+        const history = day
+          ? base.history.map((entry) =>
+              entry.date === todayKey
+                ? {
+                    ...entry,
+                    results: [...entry.results, result],
+                    updatedAt: now,
+                  }
+                : entry,
+            )
+          : [
+              ...base.history,
+              { date: todayKey, results: [result], updatedAt: now },
+            ]
+        return {
+          state: { ...base, updatedAt: now, history },
+          value: result,
+        }
       }
-      const history = day
-        ? state.history.map((entry) =>
-            entry.date === todayKey
-              ? {
-                  ...entry,
-                  results: [...entry.results, result],
-                  updatedAt: now,
-                }
-              : entry,
-          )
-        : [...state.history, { date: todayKey, results: [result], updatedAt: now }]
-      const saved = await persistState({
-        ...state,
-        updatedAt: now,
-        history,
-      })
-      setState(saved)
+      const saved = await persistMutation(applyResult)
+      setState(saved.state)
       setLoadFallback(false)
-      return result
+      return saved.value
     },
-    [persistState, state],
+    [persistMutation, state],
   )
 
   const handleUndoResult = useCallback(
     async (at: number) => {
       if (!state) throw new Error('Torneo non caricato.')
-      const todayKey = localDateKey()
-      const day = state.history.find((entry) => entry.date === todayKey)
-      const last = day?.results[day.results.length - 1]
-      if (!day || !last || last.at !== at) {
-        throw new Error('Puoi annullare solo l’ultimo risultato registrato oggi.')
-      }
-      const remaining = day.results.slice(0, -1)
       const now = Date.now()
-      const history =
-        remaining.length > 0
-          ? state.history.map((entry) =>
-              entry.date === todayKey
-                ? { ...entry, results: remaining, updatedAt: now }
-                : entry,
-            )
-          : state.history.filter((entry) => entry.date !== todayKey)
-      const saved = await persistState({ ...state, updatedAt: now, history })
-      setState(saved)
+      const applyUndo = (
+        base: TournamentState,
+      ): { state: TournamentState; value: undefined } => {
+        const todayKey = localDateKey()
+        const day = base.history.find((entry) => entry.date === todayKey)
+        const last = day?.results[day.results.length - 1]
+        if (!day || !last || last.at !== at) {
+          throw new Error(
+            'Puoi annullare solo l’ultimo risultato registrato oggi.',
+          )
+        }
+        const remaining = day.results.slice(0, -1)
+        const history =
+          remaining.length > 0
+            ? base.history.map((entry) =>
+                entry.date === todayKey
+                  ? { ...entry, results: remaining, updatedAt: now }
+                  : entry,
+              )
+            : base.history.filter((entry) => entry.date !== todayKey)
+        return {
+          state: { ...base, updatedAt: now, history },
+          value: undefined,
+        }
+      }
+      const saved = await persistMutation(applyUndo)
+      setState(saved.state)
       setLoadFallback(false)
     },
-    [persistState, state],
+    [persistMutation, state],
   )
 
   if (loading || !state) {
@@ -545,7 +620,13 @@ function App() {
       <div className="dots-layer" aria-hidden="true" />
 
       <div className="site" {...(overlayOpen ? { inert: true } : {})}>
-        <Header brand={state.brand} scrolled={scrolled} onAdmin={openAdmin} />
+        <Header
+          brand={state.brand}
+          scrolled={scrolled}
+          onAdmin={openAdmin}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+        />
 
         <main>
           {loadFallback && (
@@ -586,6 +667,7 @@ function App() {
           winThreshold={state.winThreshold}
           today={today}
           canSave={mode === 'local' || githubConnected}
+          autoStart={drawAutoStart}
           onClose={() => setDrawOpen(false)}
           onRecord={handleRecordResult}
           onUndo={handleUndoResult}
@@ -601,6 +683,7 @@ function App() {
           onClose={closeAdmin}
           onSaved={handleSaved}
           onGithubSessionChange={handleGithubSessionChange}
+          onExternalState={handleExternalState}
         />
       )}
 
