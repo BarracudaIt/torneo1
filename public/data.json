@@ -262,7 +262,23 @@
         }
       ],
       "updatedAt": 1797704795646
+    },
+    {
+      "date": "2026-12-20",
+      "results": [
+        {
+          "gameId": "g16",
+          "emoji": "🔤",
+          "title": "frase (inglese)",
+          "url": "https://www.ed0.it/quiz/en/puzzleoffortune/",
+          "outcome": "lose",
+          "score": null,
+          "maxScore": null,
+          "at": 1797786416714
+        }
+      ],
+      "updatedAt": 1797786416714
     }
   ],
-  "updatedAt": 1797704795646
+  "updatedAt": 1797786416714
 }
