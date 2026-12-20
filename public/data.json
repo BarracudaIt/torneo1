@@ -305,10 +305,20 @@
           "score": null,
           "maxScore": null,
           "at": 1797788326867
+        },
+        {
+          "gameId": "g13",
+          "emoji": "🕹️",
+          "title": "Indovina il gioco",
+          "url": "https://guessthe.game/",
+          "outcome": "lose",
+          "score": null,
+          "maxScore": null,
+          "at": 1797788448301
         }
       ],
-      "updatedAt": 1797788326867
+      "updatedAt": 1797788448301
     }
   ],
-  "updatedAt": 1797788326867
+  "updatedAt": 1797788448301
 }
