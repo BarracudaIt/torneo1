@@ -452,10 +452,20 @@
           "score": null,
           "maxScore": null,
           "at": 1797877147815
+        },
+        {
+          "gameId": "g-f3c4c955",
+          "emoji": "😍",
+          "title": "Cruciverba",
+          "url": "https://cruciverba.devarai.com/authors/",
+          "outcome": "win",
+          "score": null,
+          "maxScore": null,
+          "at": 1797877502651
         }
       ],
-      "updatedAt": 1797877147815
+      "updatedAt": 1797877502651
     }
   ],
-  "updatedAt": 1797877147815
+  "updatedAt": 1797877502651
 }
