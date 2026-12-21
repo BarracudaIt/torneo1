@@ -37,6 +37,8 @@ export type TournamentState = {
   gamesTitle: string
   gamesSubtitle: string
   footerText: string
+  /** Id di una palette in `src/shared/palettes.ts`. */
+  palette: string
   winThreshold: number
   games: Game[]
   history: DayRecord[]

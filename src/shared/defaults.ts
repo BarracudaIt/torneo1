@@ -1,3 +1,4 @@
+import { DEFAULT_PALETTE } from './palettes.ts'
 import type { TournamentState } from './types'
 
 export const DEFAULT_STATE: TournamentState = {
@@ -16,6 +17,7 @@ export const DEFAULT_STATE: TournamentState = {
     'Diciotto sfide quotidiane. In quelle con un punteggio massimo vinci se superi la soglia; nelle altre scegli vinto o perso.',
   footerText:
     'Un torneo in solitaria, una sfida al giorno. Lo storico non si cancella.',
+  palette: DEFAULT_PALETTE,
   winThreshold: 75,
   games: [
     {

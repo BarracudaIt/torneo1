@@ -1,4 +1,5 @@
 import { isValidDateKey } from './history.ts'
+import { DEFAULT_PALETTE, isPaletteId } from './palettes.ts'
 import type {
   DayRecord,
   Game,
@@ -134,6 +135,7 @@ export function validateTournament(input: unknown): ValidationResult {
 
   const gamesSubtitle = cleanText(input.gamesSubtitle, LIMITS.gamesSubtitle)
   const footerText = cleanText(input.footerText, LIMITS.footerText)
+  const palette = isPaletteId(input.palette) ? input.palette : DEFAULT_PALETTE
 
   const winThreshold = input.winThreshold
   if (
@@ -343,6 +345,7 @@ export function validateTournament(input: unknown): ValidationResult {
       gamesTitle,
       gamesSubtitle,
       footerText,
+      palette,
       winThreshold,
       games,
       history,

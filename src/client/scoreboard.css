@@ -3,33 +3,33 @@
    ========================================================================== */
 
 .tone-lime {
-  --tone: #d5fb4a;
-  --tone-soft: #f0ffc4;
+  --tone: var(--lime);
+  --tone-soft: color-mix(in srgb, var(--lime) 24%, var(--cream));
 }
 
 .tone-coral {
-  --tone: #ff7456;
-  --tone-soft: #ffe0d8;
+  --tone: var(--coral);
+  --tone-soft: color-mix(in srgb, var(--coral) 22%, var(--cream));
 }
 
 .tone-sky {
-  --tone: #66c8ff;
-  --tone-soft: #d9f1ff;
+  --tone: var(--sky);
+  --tone-soft: color-mix(in srgb, var(--sky) 22%, var(--cream));
 }
 
 .tone-violet {
-  --tone: #b29bff;
-  --tone-soft: #eae3ff;
+  --tone: var(--violet);
+  --tone-soft: color-mix(in srgb, var(--violet) 22%, var(--cream));
 }
 
 .tone-yellow {
-  --tone: #ffd45c;
-  --tone-soft: #fff0c4;
+  --tone: var(--yellow);
+  --tone-soft: color-mix(in srgb, var(--yellow) 24%, var(--cream));
 }
 
 .tone-pink {
-  --tone: #ffa3c2;
-  --tone-soft: #ffe1ec;
+  --tone: var(--pink);
+  --tone-soft: color-mix(in srgb, var(--pink) 24%, var(--cream));
 }
 
 .section {
@@ -140,8 +140,8 @@
   border: 2px solid var(--ink);
   border-radius: 32px;
   background:
-    radial-gradient(75% 120% at 100% 0%, rgba(213, 251, 74, 0.2), transparent 55%),
-    radial-gradient(70% 100% at 0% 100%, rgba(255, 116, 86, 0.2), transparent 55%),
+    radial-gradient(75% 120% at 100% 0%, color-mix(in srgb, var(--lime) 20%, transparent), transparent 55%),
+    radial-gradient(70% 100% at 0% 100%, color-mix(in srgb, var(--coral) 20%, transparent), transparent 55%),
     var(--ink);
   color: var(--cream);
   box-shadow: 7px 7px 0 var(--lime);
@@ -166,7 +166,7 @@
   top: -58px;
   right: -20px;
   z-index: -1;
-  color: rgba(213, 251, 74, 0.08);
+  color: color-mix(in srgb, var(--lime) 8%, transparent);
   font-size: 200px;
   line-height: 1;
   pointer-events: none;
@@ -290,7 +290,7 @@
 }
 
 .week-card .week-card__cta:hover:not(:disabled) {
-  color: #e6ff8a;
+  color: color-mix(in srgb, var(--lime) 78%, white);
   border-color: var(--lime);
 }
 
@@ -343,7 +343,7 @@
   height: var(--bar-h, 4px);
   min-height: 4px;
   border-radius: 7px;
-  background: linear-gradient(180deg, #e9ff96, var(--lime) 55%, #b3dc2a);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--lime) 70%, white), var(--lime) 55%, var(--lime-deep));
   transform-origin: bottom;
   animation: bar-grow 0.8s var(--ease-spring) both;
   transition: height 0.5s var(--ease-out);
@@ -354,8 +354,8 @@
 }
 
 .week-bar.is-today .week-bar__track {
-  background: rgba(213, 251, 74, 0.16);
-  box-shadow: 0 0 0 1.5px rgba(213, 251, 74, 0.75);
+  background: color-mix(in srgb, var(--lime) 16%, transparent);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--lime) 75%, transparent);
 }
 
 .week-bar.is-today .week-bar__day {
@@ -433,16 +433,16 @@
   padding: 10px 14px;
   border: 2px solid var(--ink);
   border-radius: 16px;
-  background: #f0ffc4;
+  background: color-mix(in srgb, var(--lime) 24%, var(--cream));
   box-shadow: 3px 3px 0 var(--ink);
 }
 
 .history-stat:nth-child(2) {
-  background: #d9f1ff;
+  background: color-mix(in srgb, var(--sky) 22%, var(--cream));
 }
 
 .history-stat:nth-child(3) {
-  background: #ffe0d8;
+  background: color-mix(in srgb, var(--coral) 22%, var(--cream));
 }
 
 .history-stat strong {
@@ -544,7 +544,7 @@
 }
 
 .day-card.is-today {
-  background: linear-gradient(120deg, #f8ffe3, var(--cream) 62%);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--lime) 14%, var(--cream)), var(--cream) 62%);
 }
 
 .day-card__head {
@@ -712,7 +712,7 @@
 
 .day-result.is-win {
   border-color: rgba(23, 21, 15, 0.2);
-  background: #f7ffe0;
+  background: color-mix(in srgb, var(--lime) 16%, var(--cream));
 }
 
 .day-result__emoji {

@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import jingles from 'virtual:jingles'
 import { DEFAULT_STATE } from '../shared/defaults'
 import { dayStats, localDateKey, todayRecord } from '../shared/history'
+import { DEFAULT_PALETTE } from '../shared/palettes'
 import { isWinningScore } from '../shared/schema'
 import type {
   Game,
@@ -340,9 +341,11 @@ function App() {
   const [drawOpen, setDrawOpen] = useState(false)
   const [drawAutoStart, setDrawAutoStart] = useState(true)
   const [jingleOpen, setJingleOpen] = useState(false)
+  const [jingles, setJingles] = useState<string[]>(JINGLES)
   const [adminOpen, setAdminOpen] = useState(false)
   const [scrolled, setScrolled] = useState(false)
   const [theme, setTheme] = useState<Theme>(() => loadTheme())
+  const [previewPalette, setPreviewPalette] = useState<string | null>(null)
   const [githubConnected, setGithubConnected] = useState(() =>
     Boolean(loadGithubSession()),
   )
@@ -376,6 +379,34 @@ function App() {
     void load()
   }, [load])
 
+  // Local dev/preview server lists public/jingle live; on GitHub Pages the
+  // build-time list above is used.
+  useEffect(() => {
+    let cancelled = false
+    fetch('./api/jingles', {
+      cache: 'no-store',
+      headers: { Accept: 'application/json' },
+    })
+      .then((response) => {
+        const type = response.headers.get('content-type') ?? ''
+        if (!response.ok || !type.includes('application/json')) return null
+        return response.json() as Promise<{ jingles?: unknown }>
+      })
+      .then((data) => {
+        if (cancelled || !data || !Array.isArray(data.jingles)) return
+        const list = data.jingles.filter(
+          (item): item is string => typeof item === 'string',
+        )
+        if (list.length > 0) setJingles(list)
+      })
+      .catch(() => {
+        // Static hosting: keep the build-time jingle list.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
   useEffect(() => {
     return () => {
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current)
@@ -388,9 +419,11 @@ function App() {
     }
   }, [state])
 
+  const activePalette = previewPalette ?? state?.palette ?? DEFAULT_PALETTE
+
   useEffect(() => {
-    applyTheme(theme)
-  }, [theme])
+    applyTheme(theme, activePalette)
+  }, [theme, activePalette])
 
   const toggleTheme = useCallback(() => {
     setTheme((current) => (current === 'dark' ? 'light' : 'dark'))
@@ -410,13 +443,13 @@ function App() {
     const played = new Set((today?.results ?? []).map((entry) => entry.gameId))
     const remaining = state.games.filter((game) => !played.has(game.id)).length
     const firstToday = !today || today.results.length === 0
-    if (JINGLES.length > 0 && remaining > 0 && firstToday) {
+    if (jingles.length > 0 && remaining > 0 && firstToday) {
       setJingleOpen(true)
     } else {
       setDrawAutoStart(true)
       setDrawOpen(true)
     }
-  }, [state])
+  }, [jingles, state])
 
   const handleJingleDone = useCallback((autoStart: boolean) => {
     setJingleOpen(false)
@@ -430,7 +463,10 @@ function App() {
     setAdminOpen(true)
   }, [])
 
-  const closeAdmin = useCallback(() => setAdminOpen(false), [])
+  const closeAdmin = useCallback(() => {
+    setAdminOpen(false)
+    setPreviewPalette(null)
+  }, [])
 
   const handleShowScoreboard = useCallback(() => {
     setDrawOpen(false)
@@ -449,6 +485,7 @@ function App() {
     (saved: TournamentState, source: StorageMode) => {
       setState(saved)
       setLoadFallback(false)
+      setPreviewPalette(null)
       pushToast(
         'success',
         source === 'local'
@@ -657,8 +694,8 @@ function App() {
         <Footer state={state} onAdmin={openAdmin} />
       </div>
 
-      {jingleOpen && JINGLES.length > 0 && (
-        <JingleGate jingles={JINGLES} onDone={handleJingleDone} />
+      {jingleOpen && jingles.length > 0 && (
+        <JingleGate jingles={jingles} onDone={handleJingleDone} />
       )}
 
       {drawOpen && (
@@ -680,6 +717,9 @@ function App() {
         <AdminDrawer
           state={state}
           mode={mode}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onPreviewPalette={setPreviewPalette}
           onClose={closeAdmin}
           onSaved={handleSaved}
           onGithubSessionChange={handleGithubSessionChange}

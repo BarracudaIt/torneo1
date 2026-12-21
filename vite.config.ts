@@ -107,8 +107,15 @@ function localTournamentState(): Plugin {
 }
 
 /**
- * Builds `virtual:jingles`: the list of .mp3 and .mp4 files inside
+ * Media files accepted in `public/jingle` (any file name).
+ * MP3 and MP4 are the main formats; the player also reads the others.
+ */
+const JINGLE_FILE_PATTERN = /\.(mp3|mp4|m4v|webm|mov|ogg|oga|wav|m4a|aac)$/i
+
+/**
+ * Builds `virtual:jingles`: the list of audio/video files inside
  * `public/jingle`. Drop new files in that folder; dev and build pick them up.
+ * The local server also exposes the live list at `/api/jingles`.
  */
 function jingleManifest(): Plugin {
   const virtualId = 'virtual:jingles'
@@ -118,12 +125,32 @@ function jingleManifest(): Plugin {
   const list = (): string[] => {
     try {
       return readdirSync(jingleDir, { withFileTypes: true })
-        .filter((entry) => entry.isFile() && /\.(mp3|mp4)$/i.test(entry.name))
+        .filter((entry) => entry.isFile() && JINGLE_FILE_PATTERN.test(entry.name))
         .map((entry) => `./jingle/${encodeURIComponent(entry.name)}`)
         .sort((a, b) => a.localeCompare(b))
     } catch {
       return []
     }
+  }
+
+  const jinglesMiddleware = (
+    req: import('node:http').IncomingMessage,
+    res: import('node:http').ServerResponse,
+    next: () => void,
+  ) => {
+    const pathname = new URL(req.url ?? '/', 'http://localhost').pathname
+    if (pathname !== '/api/jingles') return next()
+    if (req.method !== 'GET' && req.method !== 'HEAD') {
+      res.statusCode = 405
+      res.end()
+      return
+    }
+    res.statusCode = 200
+    res.setHeader('Content-Type', 'application/json; charset=utf-8')
+    res.setHeader('Cache-Control', 'no-store')
+    res.end(
+      req.method === 'HEAD' ? undefined : JSON.stringify({ jingles: list() }),
+    )
   }
 
   return {
@@ -138,6 +165,7 @@ function jingleManifest(): Plugin {
       if (id === resolvedId) return `export default ${JSON.stringify(list())}`
     },
     configureServer(server) {
+      server.middlewares.use(jinglesMiddleware)
       const refresh = (file: string) => {
         const normalized = file.replace(/\\/g, '/')
         if (!normalized.includes('/public/jingle/')) return

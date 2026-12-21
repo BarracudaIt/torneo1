@@ -80,8 +80,8 @@
 }
 
 @keyframes live-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(213, 251, 74, 0.85); }
-  50% { box-shadow: 0 0 0 6px rgba(213, 251, 74, 0); }
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--lime) 85%, transparent); }
+  50% { box-shadow: 0 0 0 6px color-mix(in srgb, var(--lime) 0%, transparent); }
 }
 
 .draw-stage {
@@ -96,9 +96,9 @@
   border: 2px solid var(--ink);
   border-radius: 24px;
   background:
-    radial-gradient(70% 75% at 50% 38%, rgba(213, 251, 74, 0.22) 0%, transparent 55%),
-    radial-gradient(60% 70% at 100% 100%, rgba(154, 123, 255, 0.45) 0%, transparent 60%),
-    radial-gradient(55% 65% at 0% 0%, rgba(255, 116, 86, 0.38) 0%, transparent 58%),
+    radial-gradient(70% 75% at 50% 38%, color-mix(in srgb, var(--lime) 22%, transparent) 0%, transparent 55%),
+    radial-gradient(60% 70% at 100% 100%, color-mix(in srgb, var(--violet) 45%, transparent) 0%, transparent 60%),
+    radial-gradient(55% 65% at 0% 0%, color-mix(in srgb, var(--coral) 38%, transparent) 0%, transparent 58%),
     var(--ink);
   color: var(--cream);
 }
@@ -124,7 +124,7 @@
   width: 290px;
   height: 290px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(213, 251, 74, 0.32), transparent 68%);
+  background: radial-gradient(circle, color-mix(in srgb, var(--lime) 32%, transparent), transparent 68%);
   filter: blur(10px);
   transform: translate(-50%, -50%);
   animation: glow-pulse 4s ease-in-out infinite alternate;
@@ -193,7 +193,7 @@
 }
 
 .draw-modal.is-result .draw-die-orbit {
-  border-color: rgba(213, 251, 74, 0.45);
+  border-color: color-mix(in srgb, var(--lime) 45%, transparent);
 }
 
 @keyframes draw-shadow {

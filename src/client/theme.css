@@ -119,7 +119,7 @@
 }
 
 :root[data-theme='dark'] .btn-dark:hover:not(:disabled) {
-  background: #e6ff8a;
+  background: color-mix(in srgb, var(--lime) 78%, white);
   color: var(--ink);
   box-shadow: 4px 4px 0 var(--text);
 }
@@ -205,7 +205,7 @@
 
 :root[data-theme='dark'] .load-banner {
   border-color: var(--dark-line-strong);
-  background: #2b1c15;
+  background: color-mix(in srgb, var(--coral) 16%, var(--surface));
   color: var(--text);
   box-shadow: 3px 3px 0 #000;
 }
@@ -227,8 +227,8 @@
 :root[data-theme='dark'] .hero__title-accent {
   background-image: linear-gradient(
     transparent 58%,
-    rgba(213, 251, 74, 0.3) 58%,
-    rgba(213, 251, 74, 0.3) 94%,
+    color-mix(in srgb, var(--lime) 30%, transparent) 58%,
+    color-mix(in srgb, var(--lime) 30%, transparent) 94%,
     transparent 94%
   );
 }
@@ -353,7 +353,7 @@
 }
 
 :root[data-theme='dark'] .day-card.is-today {
-  background: linear-gradient(120deg, #262c16, var(--surface) 62%);
+  background: linear-gradient(120deg, color-mix(in srgb, var(--lime) 14%, var(--surface)), var(--surface) 62%);
 }
 
 :root[data-theme='dark'] .day-card__head {
@@ -391,8 +391,8 @@
 }
 
 :root[data-theme='dark'] .day-result.is-win {
-  border-color: rgba(213, 251, 74, 0.32);
-  background: #1f2614;
+  border-color: color-mix(in srgb, var(--lime) 32%, transparent);
+  background: color-mix(in srgb, var(--lime) 12%, var(--surface));
 }
 
 :root[data-theme='dark'] .day-result__emoji {
@@ -424,7 +424,7 @@
 }
 
 :root[data-theme='dark'] .week-card .week-card__cta:hover:not(:disabled) {
-  color: #e6ff8a;
+  color: color-mix(in srgb, var(--lime) 78%, white);
   border-color: var(--lime);
 }
 
@@ -596,7 +596,7 @@
 }
 
 :root[data-theme='dark'] .result-box__hint.is-win {
-  color: #c8f07a;
+  color: color-mix(in srgb, var(--lime) 70%, var(--text));
 }
 
 :root[data-theme='dark'] .result-box__foot,
@@ -614,11 +614,11 @@
 }
 
 :root[data-theme='dark'] .result-box--recorded {
-  background: linear-gradient(150deg, #1f2713, #171d0f);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--lime) 16%, var(--surface)), color-mix(in srgb, var(--lime) 8%, var(--surface)));
 }
 
 :root[data-theme='dark'] .result-box--recorded.is-lose {
-  background: linear-gradient(150deg, #2b1b15, #21130f);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--coral) 16%, var(--surface)), color-mix(in srgb, var(--coral) 8%, var(--surface)));
 }
 
 :root[data-theme='dark'] .recorded__badge {
@@ -747,8 +747,8 @@
 }
 
 :root[data-theme='dark'] .admin-local-note {
-  border-color: rgba(213, 251, 74, 0.35);
-  background: #1f2614;
+  border-color: color-mix(in srgb, var(--lime) 35%, transparent);
+  background: color-mix(in srgb, var(--lime) 12%, var(--surface));
   color: var(--text);
   box-shadow: 3px 3px 0 #000;
 }
@@ -872,7 +872,7 @@
 }
 
 :root[data-theme='dark'] .admin-foot__ok {
-  color: #c8f07a;
+  color: color-mix(in srgb, var(--lime) 70%, var(--text));
 }
 
 :root[data-theme='dark'] .admin-foot__hint {
@@ -947,8 +947,8 @@
   background:
     linear-gradient(
       transparent 60%,
-      rgba(213, 251, 74, 0.26) 60%,
-      rgba(213, 251, 74, 0.26) 94%,
+      color-mix(in srgb, var(--lime) 26%, transparent) 60%,
+      color-mix(in srgb, var(--lime) 26%, transparent) 94%,
       transparent 94%
     ),
     #14130f;
@@ -973,8 +973,8 @@
 }
 
 :root[data-theme='dark'] .admin-rule {
-  border-color: rgba(213, 251, 74, 0.35);
-  background: linear-gradient(140deg, #1f2614, #1a2110);
+  border-color: color-mix(in srgb, var(--lime) 35%, transparent);
+  background: linear-gradient(140deg, color-mix(in srgb, var(--lime) 14%, var(--surface)), color-mix(in srgb, var(--lime) 8%, var(--surface)));
   color: var(--text);
   box-shadow: 4px 4px 0 #000;
 }
@@ -1043,8 +1043,8 @@
 }
 
 :root[data-theme='dark'] .admin-game__rule {
-  border-color: rgba(213, 251, 74, 0.3);
-  background: rgba(213, 251, 74, 0.08);
+  border-color: color-mix(in srgb, var(--lime) 30%, transparent);
+  background: color-mix(in srgb, var(--lime) 8%, transparent);
   color: var(--text-soft);
 }
 
@@ -1128,4 +1128,41 @@
   :root[data-theme='dark'] .result-box {
     box-shadow: 3px 3px 0 #000;
   }
+}
+
+/* ------------------------------- Palette ---------------------------------- */
+
+:root[data-theme='dark'] .palette-card {
+  border-color: var(--dark-line-strong);
+  background: var(--surface-2);
+  color: var(--text);
+  box-shadow: 3px 3px 0 #000;
+}
+
+:root[data-theme='dark'] .palette-card:hover {
+  box-shadow: 5px 5px 0 #000;
+}
+
+:root[data-theme='dark'] .palette-card.is-active {
+  border-color: var(--ink);
+  background: var(--surface-3);
+  box-shadow: 4px 4px 0 var(--lime), 4px 4px 0 2px #000;
+}
+
+:root[data-theme='dark'] .palette-card__meta small {
+  color: var(--text-muted);
+}
+
+:root[data-theme='dark'] .palette-card__check {
+  border-color: var(--ink);
+  background: var(--lime);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 #000;
+}
+
+:root[data-theme='dark'] .palette-mode.is-active {
+  border-color: var(--ink);
+  background: var(--lime);
+  color: var(--ink);
+  box-shadow: 2px 2px 0 #000;
 }

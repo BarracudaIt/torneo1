@@ -235,8 +235,8 @@
   border: 2px solid var(--ink);
   border-radius: 38px;
   background:
-    radial-gradient(80% 130% at 95% 0%, rgba(213, 251, 74, 0.22), transparent 55%),
-    radial-gradient(70% 100% at 0% 100%, rgba(102, 200, 255, 0.18), transparent 55%),
+    radial-gradient(80% 130% at 95% 0%, color-mix(in srgb, var(--lime) 22%, transparent), transparent 55%),
+    radial-gradient(70% 100% at 0% 100%, color-mix(in srgb, var(--sky) 18%, transparent), transparent 55%),
     var(--ink);
   color: var(--cream);
   box-shadow: 10px 10px 0 var(--lime);
@@ -335,7 +335,7 @@
 }
 
 .cta-draw:hover {
-  background: #e2ff6e;
+  background: color-mix(in srgb, var(--lime) 78%, white);
   transform: translate(-3px, -4px) rotate(-1deg);
   box-shadow: 9px 10px 0 var(--cream);
 }

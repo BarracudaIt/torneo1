@@ -17,6 +17,8 @@ import {
   validateTournament,
   winningScore,
 } from '../../shared/schema'
+import { PALETTES } from '../../shared/palettes'
+import type { Theme } from '../theme'
 import type {
   Game,
   GithubConfig,
@@ -49,6 +51,7 @@ import {
   EyeOffIcon,
   GamepadIcon,
   HistoryIcon,
+  PaletteIcon,
   PlusIcon,
   ShieldIcon,
   SlidersIcon,
@@ -59,13 +62,16 @@ import {
 type AdminDrawerProps = {
   state: TournamentState
   mode: StorageMode
+  theme: Theme
+  onToggleTheme: () => void
+  onPreviewPalette: (palette: string | null) => void
   onClose: () => void
   onSaved: (state: TournamentState, mode: StorageMode) => void
   onGithubSessionChange: (connected: boolean) => void
   onExternalState: (state: TournamentState) => void
 }
 
-type TabId = 'general' | 'games' | 'history'
+type TabId = 'general' | 'colors' | 'games' | 'history'
 
 type ConfirmState =
   | { kind: 'close' }
@@ -75,6 +81,7 @@ type ConfirmState =
 
 const TABS: { id: TabId; label: string; icon: typeof SlidersIcon }[] = [
   { id: 'general', label: 'Generale', icon: SlidersIcon },
+  { id: 'colors', label: 'Colori', icon: PaletteIcon },
   { id: 'games', label: 'Giochi', icon: GamepadIcon },
   { id: 'history', label: 'Storico', icon: HistoryIcon },
 ]
@@ -94,6 +101,9 @@ function formatUpdatedAt(timestamp: number): string {
 export function AdminDrawer({
   state,
   mode,
+  theme,
+  onToggleTheme,
+  onPreviewPalette,
   onClose,
   onSaved,
   onGithubSessionChange,
@@ -152,6 +162,8 @@ export function AdminDrawer({
   const draftRef = useRef(draft)
   draftRef.current = draft
   const refreshedRef = useRef('')
+  const previewPaletteRef = useRef(onPreviewPalette)
+  previewPaletteRef.current = onPreviewPalette
 
   const editable = mode === 'local' || Boolean(config)
   const dirty = useMemo(
@@ -163,6 +175,9 @@ export function AdminDrawer({
     () => [...draft.history].sort((a, b) => b.date.localeCompare(a.date)),
     [draft.history],
   )
+
+  // Clear the live colour preview when the drawer unmounts.
+  useEffect(() => () => previewPaletteRef.current(null), [])
 
   useEffect(() => {
     onGithubSessionChange(Boolean(loadGithubSession()))
@@ -330,6 +345,7 @@ export function AdminDrawer({
     setSaveNotice('')
     setJustSaved(false)
     setConfirm(null)
+    onPreviewPalette(null)
   }
 
   function handleConfirm() {
@@ -386,6 +402,7 @@ export function AdminDrawer({
     setSaveError('')
     setSaveNotice('')
     setJustSaved(false)
+    onPreviewPalette(null)
   }
 
   function startEditToken() {
@@ -456,6 +473,12 @@ export function AdminDrawer({
     setConnectError('')
     setShowToken(false)
     onGithubSessionChange(false)
+  }
+
+  function choosePalette(id: string) {
+    touch()
+    setDraft((previous) => ({ ...previous, palette: id }))
+    onPreviewPalette(id)
   }
 
   async function handleSave() {
@@ -956,6 +979,153 @@ export function AdminDrawer({
             </div>
 
             <div className="admin-body">
+              {tab === 'colors' && (
+                <div
+                  className="admin-panel"
+                  id="admin-panel-colors"
+                  role="tabpanel"
+                  aria-labelledby="admin-tab-colors"
+                  key="colors"
+                >
+                  <div className="admin-intro">
+                    <h3>Colori del sito</h3>
+                    <p>
+                      Scegli una palette: l’anteprima si applica subito al
+                      sito. Premi «Salva modifiche» per renderla definitiva.
+                      Ogni palette ha una versione chiara e una scura.
+                    </p>
+                  </div>
+
+                  <fieldset className="form-block palette-block">
+                    <legend>Modalità di anteprima</legend>
+                    <div className="palette-modes" role="group" aria-label="Modalità di anteprima">
+                      <button
+                        type="button"
+                        className={`btn btn-line palette-mode${theme === 'light' ? ' is-active' : ''}`}
+                        aria-pressed={theme === 'light'}
+                        onClick={() => {
+                          if (theme !== 'light') onToggleTheme()
+                        }}
+                      >
+                        Chiaro
+                      </button>
+                      <button
+                        type="button"
+                        className={`btn btn-line palette-mode${theme === 'dark' ? ' is-active' : ''}`}
+                        aria-pressed={theme === 'dark'}
+                        onClick={() => {
+                          if (theme !== 'dark') onToggleTheme()
+                        }}
+                      >
+                        Scuro
+                      </button>
+                    </div>
+                  </fieldset>
+
+                  <fieldset className="form-block">
+                    <legend>Palette disponibili</legend>
+                    <div
+                      className="palette-grid"
+                      role="radiogroup"
+                      aria-label="Palette del sito"
+                    >
+                      {PALETTES.map((palette) => {
+                        const selected = draft.palette === palette.id
+                        const colors = palette.light
+                        return (
+                          <button
+                            key={palette.id}
+                            type="button"
+                            role="radio"
+                            aria-checked={selected}
+                            className={`palette-card${selected ? ' is-active' : ''}`}
+                            onClick={() => choosePalette(palette.id)}
+                          >
+                            <span
+                              className="palette-card__preview"
+                              style={{
+                                background: colors.paper,
+                                borderColor: colors.ink,
+                              }}
+                            >
+                              <span
+                                className="palette-card__bar"
+                                style={{ background: colors.ink }}
+                              />
+                              <span
+                                className="palette-card__card"
+                                style={{
+                                  background: colors.cream,
+                                  borderColor: colors.ink,
+                                }}
+                              >
+                                <span
+                                  className="palette-card__line"
+                                  style={{ background: colors.ink }}
+                                />
+                                <span
+                                  className="palette-card__line palette-card__line--short"
+                                  style={{ background: colors.muted }}
+                                />
+                                <span
+                                  className="palette-card__btn"
+                                  style={{
+                                    background: colors.lime,
+                                    borderColor: colors.ink,
+                                  }}
+                                />
+                              </span>
+                              <span className="palette-card__dots">
+                                <span
+                                  style={{
+                                    background: colors.coral,
+                                    borderColor: colors.ink,
+                                  }}
+                                />
+                                <span
+                                  style={{
+                                    background: colors.sky,
+                                    borderColor: colors.ink,
+                                  }}
+                                />
+                                <span
+                                  style={{
+                                    background: colors.violet,
+                                    borderColor: colors.ink,
+                                  }}
+                                />
+                                <span
+                                  style={{
+                                    background: colors.yellow,
+                                    borderColor: colors.ink,
+                                  }}
+                                />
+                              </span>
+                            </span>
+                            <span className="palette-card__meta">
+                              <strong>{palette.name}</strong>
+                              <small>{palette.note}</small>
+                            </span>
+                            {selected && (
+                              <span
+                                className="palette-card__check"
+                                aria-hidden="true"
+                              >
+                                <CheckIcon size={15} />
+                              </span>
+                            )}
+                          </button>
+                        )
+                      })}
+                    </div>
+                    <p className="field__hint">
+                      La palette vale per tutti i visitatori del sito. Chiaro
+                      e Scuro restano una preferenza di ogni browser.
+                    </p>
+                  </fieldset>
+                </div>
+              )}
+
               {tab === 'general' && (
                 <div
                   className="admin-panel"

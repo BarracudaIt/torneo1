@@ -43,9 +43,9 @@
   border: 2px solid var(--ink);
   border-radius: 38px;
   background:
-    radial-gradient(120% 95% at 50% 42%, rgba(213, 251, 74, 0.26) 0%, transparent 46%),
-    radial-gradient(80% 70% at 92% 96%, rgba(154, 123, 255, 0.55) 0%, transparent 62%),
-    radial-gradient(75% 65% at 4% 2%, rgba(255, 116, 86, 0.45) 0%, transparent 55%),
+    radial-gradient(120% 95% at 50% 42%, color-mix(in srgb, var(--lime) 26%, transparent) 0%, transparent 46%),
+    radial-gradient(80% 70% at 92% 96%, color-mix(in srgb, var(--violet) 55%, transparent) 0%, transparent 62%),
+    radial-gradient(75% 65% at 4% 2%, color-mix(in srgb, var(--coral) 45%, transparent) 0%, transparent 55%),
     var(--ink);
   box-shadow: 12px 12px 0 var(--ink);
   transform: rotate(2.4deg);
@@ -81,8 +81,8 @@
   border-radius: 50%;
   background: radial-gradient(
     circle,
-    rgba(213, 251, 74, 0.34) 0%,
-    rgba(102, 200, 255, 0.12) 40%,
+    color-mix(in srgb, var(--lime) 34%, transparent) 0%,
+    color-mix(in srgb, var(--sky) 12%, transparent) 40%,
     transparent 70%
   );
   filter: blur(8px);

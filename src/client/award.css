@@ -8,7 +8,7 @@
   padding: 16px 16px 14px;
   border: 2px solid var(--ink);
   border-radius: 22px;
-  background: #fff3d8;
+  background: color-mix(in srgb, var(--yellow) 22%, var(--cream));
   box-shadow: 4px 4px 0 var(--ink);
   animation: result-box-in 0.5s var(--ease-out) both 0.1s;
 }
@@ -180,11 +180,11 @@
 }
 
 .outcome-btn--win {
-  background: linear-gradient(140deg, #e6ff8f, var(--lime));
+  background: linear-gradient(140deg, color-mix(in srgb, var(--lime) 72%, white), var(--lime));
 }
 
 .outcome-btn--lose {
-  background: linear-gradient(140deg, #ffa48c, var(--coral));
+  background: linear-gradient(140deg, color-mix(in srgb, var(--coral) 72%, white), var(--coral));
 }
 
 .outcome-btn__icon {
@@ -243,11 +243,11 @@
 }
 
 .result-box--recorded {
-  background: linear-gradient(150deg, #fbffe9, #f1ffc7);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--lime) 10%, var(--cream)), color-mix(in srgb, var(--lime) 24%, var(--cream)));
 }
 
 .result-box--recorded.is-lose {
-  background: linear-gradient(150deg, #fff5ec, #ffe2d9);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--coral) 8%, var(--cream)), color-mix(in srgb, var(--coral) 22%, var(--cream)));
 }
 
 .recorded {
@@ -329,9 +329,9 @@
   border: 2px solid var(--ink);
   border-radius: 24px;
   background:
-    radial-gradient(70% 75% at 50% 34%, rgba(213, 251, 74, 0.22) 0%, transparent 55%),
-    radial-gradient(60% 70% at 100% 100%, rgba(154, 123, 255, 0.45) 0%, transparent 60%),
-    radial-gradient(55% 65% at 0% 0%, rgba(255, 116, 86, 0.38) 0%, transparent 58%),
+    radial-gradient(70% 75% at 50% 34%, color-mix(in srgb, var(--lime) 22%, transparent) 0%, transparent 55%),
+    radial-gradient(60% 70% at 100% 100%, color-mix(in srgb, var(--violet) 45%, transparent) 0%, transparent 60%),
+    radial-gradient(55% 65% at 0% 0%, color-mix(in srgb, var(--coral) 38%, transparent) 0%, transparent 58%),
     var(--ink);
   color: var(--cream);
   text-align: center;
@@ -445,8 +445,8 @@
 }
 
 .summary-item.is-win {
-  border-color: rgba(213, 251, 74, 0.35);
-  background: rgba(213, 251, 74, 0.12);
+  border-color: color-mix(in srgb, var(--lime) 35%, transparent);
+  background: color-mix(in srgb, var(--lime) 12%, transparent);
 }
 
 .summary-item__emoji {
@@ -613,9 +613,9 @@
   padding: 34px 24px 24px;
   overflow: hidden;
   background:
-    radial-gradient(70% 75% at 50% 38%, rgba(213, 251, 74, 0.24) 0%, transparent 55%),
-    radial-gradient(60% 70% at 100% 100%, rgba(154, 123, 255, 0.5) 0%, transparent 60%),
-    radial-gradient(55% 65% at 0% 0%, rgba(255, 116, 86, 0.42) 0%, transparent 58%),
+    radial-gradient(70% 75% at 50% 38%, color-mix(in srgb, var(--lime) 24%, transparent) 0%, transparent 55%),
+    radial-gradient(60% 70% at 100% 100%, color-mix(in srgb, var(--violet) 50%, transparent) 0%, transparent 60%),
+    radial-gradient(55% 65% at 0% 0%, color-mix(in srgb, var(--coral) 42%, transparent) 0%, transparent 58%),
     var(--ink);
 }
 

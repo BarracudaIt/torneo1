@@ -309,6 +309,17 @@ export function MoonIcon({ size = 20, ...props }: IconProps) {
   )
 }
 
+export function PaletteIcon({ size = 20, ...props }: IconProps) {
+  return (
+    <Base size={size} {...props}>
+      <path d="M12 3a9 9 0 1 0 0 18h1.4a2.3 2.3 0 0 0 1.7-3.8 2.1 2.1 0 0 1 1.6-3.5H19a2 2 0 0 0 2-2A8.7 8.7 0 0 0 12 3Z" />
+      <circle cx="7.6" cy="11.4" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="10.2" cy="7.6" r="1.1" fill="currentColor" stroke="none" />
+      <circle cx="14.8" cy="7.8" r="1.1" fill="currentColor" stroke="none" />
+    </Base>
+  )
+}
+
 export function PlayIcon({ size = 20, ...props }: IconProps) {
   return (
     <Base size={size} {...props}>

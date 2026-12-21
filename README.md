@@ -30,7 +30,13 @@ bun run preview
 
 ## Jingle
 
-Metti i file `.mp3` e `.mp4` in `public/jingle/`. A ogni nuova giornata il sito ne sceglie uno a caso e lo riproduce prima del lancio del dado. Durante la riproduzione hai i controlli **play/pausa**, **mute** e lo **slider del volume**; con «Salta jingle» passi subito al dado. Se il jingle finisce da solo, la modale mostra «Lancia il dado» con il pulsante per far partire il sorteggio. I file attuali (`jingle.mp3`, `jingle4.mp4`, `jingle6.mp3`) sono jingle segnaposto generati: sostituiscili con i tuoi mantenendo le estensioni. Dopo aver aggiunto o rimosso file, riavvia `bun run dev` (oppure ricompila per GitHub Pages).
+Metti in `public/jingle/` qualsiasi file audio o video con estensione `.mp3` o `.mp4` (e anche `.m4v`, `.webm`, `.mov`, `.ogg`, `.wav`, `.m4a`, `.aac`), con il nome che vuoi. A ogni nuova giornata il sito ne sceglie uno a caso e lo riproduce prima del lancio del dado. Durante la riproduzione hai i controlli **play/pausa**, **mute** e lo **slider del volume**; con «Salta jingle» passi subito al dado. Se il jingle finisce da solo, la modale mostra «Lancia il dado» con il pulsante per far partire il sorteggio.
+
+- In locale (`bun run dev`): copia o sostituisci i file nella cartella e ricarica la pagina. Il server rilegge la cartella a ogni richiesta, senza riavviare.
+- Su GitHub Pages: carica i file in `public/jingle/` nel repository (anche dalla pagina GitHub, con «Add file → Upload files»). Il deploy ricompila il sito e include tutti i file della cartella; nessuna modifica al codice è necessaria.
+- Per i video usa MP4 con video H.264 e audio AAC. Evita H.265/HEVC, che Chrome e Firefox spesso non leggono.
+
+I file attuali (`jingle.mp3`, `jingle4.mp4`, `jingle6.mp3`) sono jingle segnaposto generati: puoi aggiungerne altri, rinominarli o sostituirli liberamente.
 
 ## Punteggio e storico
 
@@ -66,6 +72,7 @@ Dopo il primo accesso il token non viene più chiesto: resta salvato solo nel `l
 Nel pannello:
 
 - **Generale**: nome del sito, titoli e testi delle sezioni.
+- **Colori**: palette del sito (Classica, Oceano, Tramonto, Foresta, Neon, Confetto, Ghiaccio, Caffè). Cliccando una palette l'anteprima si applica subito; «Salva modifiche» la rende definitiva per tutti i visitatori. Ogni palette ha una versione chiara e una scura, e nel pannello puoi passare da Chiaro a Scuro per vedere entrambe.
 - **Giochi**: percentuale per vincere (default 75%), elenco giochi con emoji, titolo, link e punteggio massimo (vuoto = solo vinto/perso).
 - **Storico**: tutte le giornate registrate, con possibilità di eliminare una giornata per correggere un errore.
 
@@ -77,9 +84,10 @@ Quando registri o annulli un risultato, il sito rilegge l'ultima versione di `pu
 - `src/client/` — interfaccia React, stili e salvataggio.
 - `src/client/gameTab.ts` — apertura del sito del gioco in una nuova scheda, dopo il risultato.
 - `src/client/storage.ts` — account admin, lettura/scrittura locale e GitHub (token in `localStorage`).
-- `src/client/theme.ts` e `src/client/theme.css` — tema chiaro/scuro.
+- `src/shared/palettes.ts` — palette del sito, con colori per modalità chiara e scura.
+- `src/client/theme.ts` e `src/client/theme.css` — tema chiaro/scuro e applicazione della palette.
 - `src/client/components/JingleGate.tsx` — riproduzione del jingle con play/pausa, mute e volume.
-- `vite.config.ts` — server locale `/api/state` e lista dei jingle in `public/jingle`.
-- `public/data.json` — dati del torneo serviti dal sito.
-- `public/jingle/` — jingle mp3/mp4.
+- `vite.config.ts` — server locale `/api/state`, `/api/jingles` e lista dei jingle in `public/jingle`.
+- `public/data.json` — dati del torneo serviti dal sito, con la palette scelta (`palette`).
+- `public/jingle/` — jingle audio e video.
 - `tests/` — test di validazione, punteggio, storico, sorteggio e salvataggio GitHub (retry e conflitti).

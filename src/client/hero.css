@@ -159,7 +159,7 @@
 .btn-draw:hover:not(:disabled) {
   transform: translate(-3px, -4px);
   box-shadow: 10px 10px 0 var(--ink);
-  background: #e0ff6d;
+  background: color-mix(in srgb, var(--lime) 78%, white);
 }
 
 .btn-draw:hover:not(:disabled)::after {
@@ -306,39 +306,39 @@
   padding: 13%;
   border: max(2px, calc(var(--die-size) * 0.018)) solid var(--ink);
   border-radius: 21%;
-  background: var(--face-bg, #fff8e8);
+  background: var(--face-bg, var(--cream));
   box-shadow: inset 0 0 0 max(1px, calc(var(--die-size) * 0.015)) rgba(255, 255, 255, 0.35);
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
 }
 
 .die-face--front {
-  --face-bg: #fff8e8;
+  --face-bg: var(--cream);
   transform: translateZ(calc(var(--die-size) / 2));
 }
 
 .die-face--back {
-  --face-bg: #d5fb4a;
+  --face-bg: var(--lime);
   transform: rotateY(180deg) translateZ(calc(var(--die-size) / 2));
 }
 
 .die-face--right {
-  --face-bg: #ff7456;
+  --face-bg: var(--coral);
   transform: rotateY(90deg) translateZ(calc(var(--die-size) / 2));
 }
 
 .die-face--left {
-  --face-bg: #66c8ff;
+  --face-bg: var(--sky);
   transform: rotateY(-90deg) translateZ(calc(var(--die-size) / 2));
 }
 
 .die-face--top {
-  --face-bg: #ffd45c;
+  --face-bg: var(--yellow);
   transform: rotateX(90deg) translateZ(calc(var(--die-size) / 2));
 }
 
 .die-face--bottom {
-  --face-bg: #b29bff;
+  --face-bg: var(--violet);
   transform: rotateX(-90deg) translateZ(calc(var(--die-size) / 2));
 }
 
