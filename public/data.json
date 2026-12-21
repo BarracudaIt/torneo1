@@ -379,7 +379,23 @@
         }
       ],
       "updatedAt": 1797789762312
+    },
+    {
+      "date": "2026-12-21",
+      "results": [
+        {
+          "gameId": "g14",
+          "emoji": "🗡️",
+          "title": "ghigliottina",
+          "url": "https://www.ed0.it/quiz/parolachiave/",
+          "outcome": "lose",
+          "score": null,
+          "maxScore": null,
+          "at": 1797875209031
+        }
+      ],
+      "updatedAt": 1797875209031
     }
   ],
-  "updatedAt": 1797874945780
+  "updatedAt": 1797875209031
 }
