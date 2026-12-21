@@ -10,6 +10,7 @@
   "gamesTitle": "Il tabellone dei giochi",
   "gamesSubtitle": "Diciotto sfide quotidiane. In quelle con un punteggio massimo vinci se superi la soglia; nelle altre scegli vinto o perso.",
   "footerText": "Un torneo in solitaria, una sfida al giorno. Lo storico non si cancella.",
+  "palette": "neon",
   "winThreshold": 75,
   "games": [
     {
@@ -380,5 +381,5 @@
       "updatedAt": 1797789762312
     }
   ],
-  "updatedAt": 1797863042031
+  "updatedAt": 1797874945780
 }
