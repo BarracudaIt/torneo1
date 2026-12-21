@@ -442,10 +442,20 @@
           "score": null,
           "maxScore": null,
           "at": 1797877120969
+        },
+        {
+          "gameId": "g6",
+          "emoji": "🚩",
+          "title": "Flage",
+          "url": "https://flagle-game.com/daily",
+          "outcome": "win",
+          "score": null,
+          "maxScore": null,
+          "at": 1797877147815
         }
       ],
-      "updatedAt": 1797877120969
+      "updatedAt": 1797877147815
     }
   ],
-  "updatedAt": 1797877120969
+  "updatedAt": 1797877147815
 }
