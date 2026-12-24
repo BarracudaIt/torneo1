@@ -498,10 +498,20 @@
           "score": null,
           "maxScore": null,
           "at": 1798134427275
+        },
+        {
+          "gameId": "g2",
+          "emoji": "🍕",
+          "title": "Fooduesser",
+          "url": "https://www.foodguessr.com/",
+          "outcome": "lose",
+          "score": null,
+          "maxScore": null,
+          "at": 1798135223938
         }
       ],
-      "updatedAt": 1798134427275
+      "updatedAt": 1798135223938
     }
   ],
-  "updatedAt": 1798134427275
+  "updatedAt": 1798135223938
 }
