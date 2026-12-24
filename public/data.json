@@ -508,10 +508,20 @@
           "score": null,
           "maxScore": null,
           "at": 1798135223938
+        },
+        {
+          "gameId": "g1",
+          "emoji": "🌍",
+          "title": "Geoguesser",
+          "url": "https://www.geoguessr.com/it/daily-challenges",
+          "outcome": "lose",
+          "score": 18622,
+          "maxScore": 25000,
+          "at": 1798135911821
         }
       ],
-      "updatedAt": 1798135223938
+      "updatedAt": 1798135911821
     }
   ],
-  "updatedAt": 1798135223938
+  "updatedAt": 1798135911821
 }
