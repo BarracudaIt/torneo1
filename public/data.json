@@ -478,10 +478,20 @@
           "score": null,
           "maxScore": null,
           "at": 1798134081619
+        },
+        {
+          "gameId": "g12",
+          "emoji": "📏",
+          "title": "Quanto è grosso??",
+          "url": "https://magnitudle.com/size-it-up",
+          "outcome": "lose",
+          "score": 150,
+          "maxScore": 500,
+          "at": 1798134284394
         }
       ],
-      "updatedAt": 1798134081619
+      "updatedAt": 1798134284394
     }
   ],
-  "updatedAt": 1798134081619
+  "updatedAt": 1798134284394
 }
