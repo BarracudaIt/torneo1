@@ -551,7 +551,23 @@
         }
       ],
       "updatedAt": 1798137602215
+    },
+    {
+      "date": "2026-12-26",
+      "results": [
+        {
+          "gameId": "g-f3c4c955",
+          "emoji": "😍",
+          "title": "Cruciverba",
+          "url": "https://cruciverba.devarai.com/authors/",
+          "outcome": "lose",
+          "score": null,
+          "maxScore": null,
+          "at": 1798303524945
+        }
+      ],
+      "updatedAt": 1798303524945
     }
   ],
-  "updatedAt": 1798302216969
+  "updatedAt": 1798303524945
 }
