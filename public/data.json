@@ -634,10 +634,20 @@
           "score": null,
           "maxScore": null,
           "at": 1798305560073
+        },
+        {
+          "gameId": "g7",
+          "emoji": "📝",
+          "title": "Parole",
+          "url": "https://pietroppeter.github.io/wordle-it/",
+          "outcome": "win",
+          "score": null,
+          "maxScore": null,
+          "at": 1798305781372
         }
       ],
-      "updatedAt": 1798305560073
+      "updatedAt": 1798305781372
     }
   ],
-  "updatedAt": 1798305560073
+  "updatedAt": 1798305781372
 }
