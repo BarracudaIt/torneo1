@@ -644,10 +644,20 @@
           "score": null,
           "maxScore": null,
           "at": 1798305781372
+        },
+        {
+          "gameId": "g18",
+          "emoji": "🐸",
+          "title": "wonderhop",
+          "url": "https://wonderhop.io/it/",
+          "outcome": "win",
+          "score": null,
+          "maxScore": null,
+          "at": 1798306508269
         }
       ],
-      "updatedAt": 1798305781372
+      "updatedAt": 1798306508269
     }
   ],
-  "updatedAt": 1798305781372
+  "updatedAt": 1798306508269
 }
