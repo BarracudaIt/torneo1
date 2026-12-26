@@ -714,10 +714,20 @@
           "score": null,
           "maxScore": null,
           "at": 1798308378671
+        },
+        {
+          "gameId": "g-46bd6d98",
+          "emoji": "🎮",
+          "title": "Catena",
+          "url": "https://cruciverba-lab.it/catena",
+          "outcome": "win",
+          "score": null,
+          "maxScore": null,
+          "at": 1798308594477
         }
       ],
-      "updatedAt": 1798308378671
+      "updatedAt": 1798308594477
     }
   ],
-  "updatedAt": 1798308378671
+  "updatedAt": 1798308594477
 }
